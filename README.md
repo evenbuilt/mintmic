@@ -12,6 +12,7 @@
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-46e0b9?style=flat-square&labelColor=07201d">
   <img alt="C# and Rust" src="https://img.shields.io/badge/C%23%20%2B%20Rust-46e0b9?style=flat-square&labelColor=07201d&label=made%20with">
   <a href="https://www.mintmic.com/guides"><img alt="Guides" src="https://img.shields.io/badge/guides-mintmic.com-46e0b9?style=flat-square&labelColor=07201d"></a>
+  <a href="https://buymeacoffee.com/mintmic"><img alt="Buy us a coffee" src="https://img.shields.io/badge/support-buy%20us%20a%20coffee-46e0b9?style=flat-square&labelColor=07201d"></a>
 </p>
 
 MintMic is a free mic tuner for Windows. It listens to you for a few seconds, sets your mic up for your voice and takes the background noise out. Discord, OBS and your games get the result through a virtual mic.
@@ -87,6 +88,8 @@ The Community tab, where people share profiles, isn't in this repository, and ne
 ## Help out
 
 Bug reports and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) says how, and [SECURITY.md](SECURITY.md) where to send anything that shouldn't be public.
+
+MintMic is free. If it helps you, you can [buy us a coffee](https://buymeacoffee.com/mintmic). It's optional and unlocks nothing.
 
 ## License
 
