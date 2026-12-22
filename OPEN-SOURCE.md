@@ -1,7 +1,5 @@
 # MintMic and Open Source
 
-**DRAFT, needs legal review**
-
 Last changed: December 21, 2026
 
 **In short: the part of MintMic that touches your sound is open. You can read it, build it and change it.**
@@ -13,7 +11,7 @@ Last changed: December 21, 2026
 - the voice stages: noise gate, de-esser, compressor, volume and limiter
 - the format of .mintmic profile files
 
-The source code opens together with the first public release, under [LICENSE]. Until then this page says what will be in it.
+The source code is at github.com/evenbuilt/mintmic, under the GNU General Public License, version 3 (GPL-3.0). You may use, read, change and pass it on. If you pass on a changed version, its source has to be open under the same license.
 
 ## What is not
 
