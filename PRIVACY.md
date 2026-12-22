@@ -2,7 +2,7 @@
 
 Last changed: December 21, 2026
 
-MintMic and the website www.mintmic.com are made and run by Evenbuilt ("we"), based in Los Angeles, California. This page is about both.
+This page is about the MintMic app and the website www.mintmic.com. "We" means MintMic.
 
 **In short: your voice never leaves your PC. MintMic has no ads, no tracking and no account you need to use it. We never sell what we know about you.**
 
@@ -102,4 +102,5 @@ If this page changes, so does the date at the top. If a change matters, it's als
 
 ## Contact
 
-Evenbuilt, Los Angeles, California: legal@mintmic.com
+- About your data: legal@mintmic.com
+- Help with MintMic: support@mintmic.com

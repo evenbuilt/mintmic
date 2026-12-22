@@ -2,7 +2,7 @@
 
 Last changed: December 21, 2026
 
-These terms are between you and Evenbuilt, who makes MintMic ("we"). They cover the MintMic app and the website www.mintmic.com. By installing MintMic or using the website you agree to them. If you don't agree, please don't use either.
+These terms are between you and MintMic ("we"). They cover the MintMic app and the website www.mintmic.com. By installing MintMic or using the website you agree to them. If you don't agree, please don't use either.
 
 **In short: MintMic is free. Be decent to other people with it. It comes as it is. What you share stays yours. California law applies.**
 
@@ -76,4 +76,5 @@ If one part of these terms turns out not to be valid, the rest still is.
 
 ## 11. Contact
 
-Evenbuilt, Los Angeles, California. Questions, complaints or a profile that should come down: legal@mintmic.com
+- Help with MintMic: support@mintmic.com
+- Questions about these terms, complaints, or a profile that should come down: legal@mintmic.com

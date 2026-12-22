@@ -67,10 +67,20 @@ try {
         Add-Signature $engine
     }
     & $dotnet publish $project -c $(if ($Test) { 'Debug' } else { 'Release' }) -r win-x64 --self-contained true -o (Join-Path $work 'app') -nologo -v q `
-        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:PublishReadyToRun=true -p:DebugType=none -p:GenerateDocumentationFile=false
+        -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=false -p:PublishReadyToRun=true -p:DebugType=none -p:GenerateDocumentationFile=false
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 } finally { if (Test-Path $plain) { Move-Item $plain $engine -Force } }
 $exe = Join-Path $work 'app\MintMic.exe'
+# Nothing of this PC may go out to other people: no user name, no folder. Looked for as plain text and as Windows writes it.
+$private = @($env:USERPROFILE, $root) + @(@($env:USERNAME, $env:COMPUTERNAME) | Where-Object { $_.Length -ge 4 }) # a shorter one is part of ordinary words
+foreach ($file in Get-ChildItem (Join-Path $work 'app') -Recurse -File) {
+    $bytes = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($file.FullName))
+    foreach ($word in $private) {
+        if ($bytes.IndexOf($word, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $bytes.IndexOf(($word -replace '(.)', "`$1`0"), [StringComparison]::OrdinalIgnoreCase) -ge 0) {
+            throw "$($file.Name) holds something from this PC, so no installer was made. Look for: $word"
+        }
+    }
+}
 if ($signtool) { Add-Signature $exe }
 $version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 

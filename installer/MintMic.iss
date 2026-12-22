@@ -31,6 +31,12 @@ AppPublisher=MintMic
 AppPublisherURL=https://www.mintmic.com
 AppSupportURL=https://www.mintmic.com/help
 AppUpdatesURL=https://www.mintmic.com/download
+AppContact=support@mintmic.com
+AppCopyright=MintMic, www.mintmic.com
+; The same for every file, so it says nothing about the PC it was built on.
+TouchDate=2026-01-01
+TouchTime=12:00
+TimeStampsInUTC=yes
 VersionInfoVersion={#AppVersion}
 VersionInfoProductName=MintMic
 DefaultDirName={autopf}\{#Name}
@@ -119,7 +125,9 @@ Name: "desktop"; Description: "Shortcut on the desktop"
 Name: "startmenu"; Description: "Shortcut in the Start menu"
 
 [Files]
-Source: "{#AppDir}\MintMic.exe"; DestDir: "{app}"; Flags: ignoreversion
+; With the few Windows parts of .NET next to it. Inside the exe they would be unpacked to a folder anyone's program
+; can write to, and the uninstaller runs MintMic with admin rights.
+Source: "{#AppDir}\*"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\TERMS.md"; DestDir: "{app}"; DestName: "Terms.txt"; Flags: ignoreversion
 Source: "..\OPEN-SOURCE.md"; DestDir: "{app}"; DestName: "Open source.txt"; Flags: ignoreversion
 Source: "..\LICENSES.txt"; DestDir: "{app}"; DestName: "Licenses.txt"; Flags: ignoreversion
