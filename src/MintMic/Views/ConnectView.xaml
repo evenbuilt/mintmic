@@ -1,0 +1,65 @@
+<views:ScreenBase x:Class="MintMic.Views.ConnectView"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="clr-namespace:MintMic.UI"
+                  xmlns:views="clr-namespace:MintMic.Views">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border x:Name="RingSpace" Height="{StaticResource Ring.CompactSpace}" />
+
+    <StackPanel Grid.Row="1" Margin="{StaticResource Pad.Screen}">
+      <TextBlock Text="Pick MintMic in your apps" Style="{StaticResource Text.Title}" TextAlignment="Center" />
+      <TextBlock x:Name="BodyText" Style="{StaticResource Text.Body}" TextAlignment="Center" TextWrapping="Wrap"
+                 HorizontalAlignment="Center" MaxWidth="{StaticResource Text.MaxWidth}" Margin="0,8,0,0" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="2" Margin="48,16,48,0">
+      <ListBox x:Name="Apps" Style="{StaticResource List.Segmented}" ItemContainerStyle="{StaticResource ListItem.Segment}"
+               Width="280" HorizontalAlignment="Center" AutomationProperties.Name="App" SelectionChanged="OnApp">
+        <ListBoxItem Content="Discord" />
+        <ListBoxItem Content="OBS" />
+        <ListBoxItem Content="Windows" />
+      </ListBox>
+      <ItemsControl x:Name="Steps" Margin="0,16,0,0" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate>
+            <Grid Margin="0,0,0,12">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <Border Width="20" Height="20" CornerRadius="10" Background="{StaticResource B.Surface3}" VerticalAlignment="Top">
+                <TextBlock Text="{Binding Number}" Style="{StaticResource Text.Caption}" FontWeight="SemiBold"
+                           Foreground="{StaticResource B.TextSecondary}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <TextBlock Grid.Column="1" Text="{Binding Text}" Margin="12,0,0,0" Style="{StaticResource Text.Body}"
+                         TextWrapping="Wrap" VerticalAlignment="Center" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <Button x:Name="DefaultButton" Style="{StaticResource Button.Soft}" HorizontalAlignment="Center" Margin="0,0,0,16" Visibility="Collapsed" Click="OnDefault" />
+    </StackPanel>
+
+    <StackPanel Grid.Row="3" Margin="32,0,32,24">
+      <!-- The live check -->
+      <Border Style="{StaticResource Panel.Card}" Padding="16,12" Margin="0,0,0,16">
+        <DockPanel>
+          <ui:IconView x:Name="CheckGlyph" Data="{StaticResource Icon.Mic}" Size="{StaticResource Icon.Md}" VerticalAlignment="Center"
+                       Foreground="{StaticResource B.TextSecondary}" />
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock x:Name="CheckText" Style="{StaticResource Field.Label}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+            <TextBlock x:Name="CheckHint" Style="{StaticResource Field.Hint}" TextWrapping="Wrap" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Button Content="Done" Style="{StaticResource Button.Primary}" IsDefault="True" Click="OnDone" />
+    </StackPanel>
+  </Grid>
+</views:ScreenBase>

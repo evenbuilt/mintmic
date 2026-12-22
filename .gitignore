@@ -1,0 +1,11 @@
+bin/
+obj/
+target/
+publish*/
+!publish.ps1
+installer/out/
+installer/work*/
+installer/vb-cable/
+.vs/
+.vscode/
+*.user

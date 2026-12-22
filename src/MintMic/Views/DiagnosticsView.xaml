@@ -1,0 +1,81 @@
+<views:ScreenBase x:Class="MintMic.Views.DiagnosticsView"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="clr-namespace:MintMic.UI"
+                  xmlns:views="clr-namespace:MintMic.Views">
+  <UserControl.Resources>
+    <Style x:Key="Section" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+      <Setter Property="Foreground" Value="{StaticResource B.Text}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,24,0,8" />
+    </Style>
+    <DataTemplate x:Key="NoteRow">
+      <TextBlock Text="{Binding}" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,0,0,8" />
+    </DataTemplate>
+    <DataTemplate x:Key="CheckRow">
+      <Grid Margin="0,0,0,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="24" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ui:IconView Data="{Binding Glyph}" Foreground="{Binding Ink}" Size="{StaticResource Icon.Sm}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="0,2,0,0" />
+        <StackPanel Grid.Column="1">
+          <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" Foreground="{StaticResource B.Text}" />
+          <TextBlock Text="{Binding Text}" Style="{StaticResource Text.Caption}" FontWeight="Regular" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border x:Name="RingSpace" Height="{StaticResource Ring.HeroSpace}" />
+    <Button x:Name="BackButton" Style="{StaticResource Button.Icon}" HorizontalAlignment="Left" VerticalAlignment="Top"
+            Margin="24,8,0,0" ToolTip="Back" AutomationProperties.Name="Back" IsCancel="True" Click="OnBack">
+      <ui:IconView Data="{StaticResource Icon.Back}" Size="{StaticResource Icon.Md}" />
+    </Button>
+
+    <StackPanel x:Name="Header" Grid.Row="1" Margin="{StaticResource Pad.Screen}">
+      <StackPanel.RenderTransform>
+        <TranslateTransform x:Name="HeaderShift" />
+      </StackPanel.RenderTransform>
+      <TextBlock x:Name="TitleText" Style="{StaticResource Text.Title}" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock x:Name="BodyText" Style="{StaticResource Text.Body}" TextAlignment="Center" TextWrapping="Wrap"
+                 HorizontalAlignment="Center" MaxWidth="{StaticResource Text.MaxWidth}" Margin="0,8,0,0" />
+      <TextBlock x:Name="StepText" Style="{StaticResource Text.Caption}" TextAlignment="Center" Margin="0,16,0,0"
+                 Typography.NumeralAlignment="Tabular" Visibility="Collapsed" />
+    </StackPanel>
+
+    <!-- What to read during the voice half -->
+    <Border x:Name="LineCard" Grid.Row="2" Margin="32,24,32,0" Padding="24,20" VerticalAlignment="Top"
+            Style="{StaticResource Panel.Card}" Visibility="Collapsed">
+      <TextBlock x:Name="LineText" Style="{StaticResource Text.Title}" FontWeight="Medium" TextWrapping="Wrap" />
+    </Border>
+
+    <ScrollViewer x:Name="Results" Grid.Row="2" Margin="32,16,32,0" VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="Collapsed">
+      <StackPanel>
+        <ui:SpectrumView x:Name="Chart" Height="136" />
+        <TextBlock x:Name="ChartCaption" Style="{StaticResource Text.Caption}" FontWeight="Regular" Margin="0,8,0,0" TextWrapping="Wrap" />
+        <TextBlock Text="Every state" Style="{StaticResource Section}" />
+        <StackPanel x:Name="StageRows" />
+        <StackPanel x:Name="NotesPanel">
+          <TextBlock Text="What to do" Style="{StaticResource Section}" />
+          <ItemsControl x:Name="Notes" ItemTemplate="{StaticResource NoteRow}" Focusable="False" />
+        </StackPanel>
+        <TextBlock Text="Around the mic" Style="{StaticResource Section}" />
+        <ItemsControl x:Name="Checks" ItemTemplate="{StaticResource CheckRow}" Focusable="False" />
+        <TextBlock x:Name="SavedText" Style="{StaticResource Text.Caption}" FontWeight="Regular" TextWrapping="Wrap" Margin="0,8,0,16" />
+      </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="3" Margin="32,16,32,24">
+      <Button x:Name="Primary" Style="{StaticResource Button.Primary}" IsDefault="True" Click="OnPrimary" />
+    </StackPanel>
+  </Grid>
+</views:ScreenBase>

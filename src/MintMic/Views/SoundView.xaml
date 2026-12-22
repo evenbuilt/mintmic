@@ -1,0 +1,226 @@
+<views:LivePage x:Class="MintMic.Views.SoundView"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:ui="clr-namespace:MintMic.UI"
+                xmlns:views="clr-namespace:MintMic.Views">
+  <Grid Margin="{StaticResource Pad.Page}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <DockPanel Height="{StaticResource Control.Height}" LastChildFill="False">
+      <ListBox x:Name="Level" Style="{StaticResource List.Segmented}" Width="200" ItemContainerStyle="{StaticResource ListItem.Segment}"
+               AutomationProperties.Name="Simple or advanced" SelectionChanged="OnLevel">
+        <ListBoxItem Content="Simple" />
+        <ListBoxItem Content="Advanced" />
+      </ListBox>
+      <StackPanel Margin="16,0,0,0" VerticalAlignment="Center">
+        <TextBlock x:Name="ProfileName" Style="{StaticResource Field.Label}" />
+        <TextBlock x:Name="Unsaved" Style="{StaticResource Field.Hint}" />
+      </StackPanel>
+      <Button x:Name="SaveButton" DockPanel.Dock="Right" Style="{StaticResource Button.Soft}" Content="Save" Margin="8,0,0,0" Click="OnSave" />
+      <Button x:Name="ResetAllButton" DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Reset all" Click="OnResetAll" />
+      <Button x:Name="RedoButton" DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" ToolTip="Redo (Ctrl + Y)"
+              AutomationProperties.Name="Redo" Click="OnRedo">
+        <ui:IconView Data="{StaticResource Icon.Redo}" Size="{StaticResource Icon.Md}" />
+      </Button>
+      <Button x:Name="UndoButton" DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" ToolTip="Undo (Ctrl + Z)"
+              AutomationProperties.Name="Undo" Click="OnUndo">
+        <ui:IconView Data="{StaticResource Icon.Undo}" Size="{StaticResource Icon.Md}" />
+      </Button>
+    </DockPanel>
+
+    <!-- ======================== Simple ======================== -->
+    <ScrollViewer x:Name="Simple" Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <Border Style="{StaticResource Panel.Card}" Padding="32,24,32,20" MaxWidth="{StaticResource Page.Narrow}" VerticalAlignment="Center">
+        <StackPanel>
+          <ui:EqCurveView x:Name="Curve" Height="160" Margin="0,0,0,16" />
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="48" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="24" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <ui:ParamSlider x:Name="Warmth" Label="Warmth" Hint="Fuller and deeper, or lighter" Unit="Signed" Min="-6" Max="6" Step="0.5" />
+            <ui:ParamSlider x:Name="Clarity" Grid.Column="2" Label="Clarity" Hint="Crisper words, or softer" Unit="Signed" Min="-6" Max="6" Step="0.5" />
+            <ui:ParamSlider x:Name="Noise" Grid.Row="2" Label="Noise removal" Hint="Fans, keyboards and room noise" Min="0" Max="3" Step="1" Steps="True" />
+            <ui:ParamSlider x:Name="Volume" Grid.Row="2" Grid.Column="2" Label="Volume" Hint="How loud others hear you" Unit="SignedDb" Min="-12" Max="12" Step="0.5" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+
+    <!-- ======================= Advanced ======================= -->
+    <Grid x:Name="Advanced" Grid.Row="1" Margin="0,12,0,0" Visibility="Collapsed">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="288" />
+        <ColumnDefinition Width="12" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <Border Style="{StaticResource Panel.Card}" Padding="8,8,8,4">
+        <ListBox x:Name="Stages" Style="{StaticResource List.Plain}" ItemContainerStyle="{StaticResource ListItem.Stage}"
+                 AutomationProperties.Name="Stages, in order" SelectionChanged="OnStage">
+          <ListBox.ItemTemplate>
+            <DataTemplate DataType="{x:Type views:StageRow}">
+              <DockPanel ToolTip="{Binding Tip}">
+                <TextBlock Text="{Binding Number}" Width="24" Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+                <ui:Switch DockPanel.Dock="Right" Style="{StaticResource Toggle.Switch}" IsChecked="{Binding On, Mode=OneWay}" VerticalAlignment="Center"
+                          AutomationProperties.Name="{Binding Name}" Click="OnStageSwitch" />
+                <StackPanel VerticalAlignment="Center" Margin="0,0,8,0">
+                  <TextBlock Text="{Binding Name}" Style="{StaticResource Field.Label}" />
+                  <TextBlock Text="{Binding Summary}" Style="{StaticResource Field.Hint}" />
+                </StackPanel>
+              </DockPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+      </Border>
+
+      <Border Grid.Column="2" Style="{StaticResource Panel.Card}" Padding="24,12,24,20">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+          </Grid.RowDefinitions>
+          <DockPanel Height="{StaticResource Control.HeightSm}">
+            <Button x:Name="ResetStage" DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Reset" Margin="0,0,-12,0" Click="OnResetStage" />
+            <TextBlock x:Name="StageTitle" Style="{StaticResource Text.Title}" VerticalAlignment="Center" />
+          </DockPanel>
+          <TextBlock x:Name="StageText" Grid.Row="1" Style="{StaticResource Text.Body}" TextWrapping="Wrap" Margin="0,0,0,16" />
+
+          <!-- Stages with a curve -->
+          <DockPanel x:Name="FilterPanel" Grid.Row="2">
+            <StackPanel DockPanel.Dock="Top" MaxWidth="520" HorizontalAlignment="Stretch">
+              <ui:ParamSlider x:Name="HighPassHz" Label="Remove below" Unit="Hz" Min="40" Max="250" Step="1" Log="True" />
+              <StackPanel x:Name="HumPick">
+                <TextBlock Text="Power in your country" Style="{StaticResource Field.Label}" />
+                <ListBox x:Name="HumBase" Style="{StaticResource List.Segmented}" ItemContainerStyle="{StaticResource ListItem.Segment}"
+                         Margin="0,8,0,0" AutomationProperties.Name="Power in your country" SelectionChanged="OnHum">
+                  <ListBoxItem Content="60 Hz · Americas" />
+                  <ListBoxItem Content="50 Hz · Most other places" />
+                </ListBox>
+              </StackPanel>
+            </StackPanel>
+            <ui:EqCurveView x:Name="StageCurve" Margin="0,24,0,0" MaxHeight="240" />
+          </DockPanel>
+
+          <!-- Stages with a level -->
+          <Grid x:Name="LevelPanel" Grid.Row="2">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" MaxWidth="520" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+              <Grid Margin="0,0,40,0">
+                <StackPanel x:Name="NoisePanel">
+                  <ui:ParamSlider x:Name="NoiseStrength" Label="Strength" Min="1" Max="3" Step="1" Steps="True" />
+                  <TextBlock x:Name="NoiseNote" Style="{StaticResource Field.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+                <StackPanel x:Name="GatePanel">
+                  <ui:ParamSlider x:Name="GateThreshold" Label="Opens at" Hint="Quieter than this is turned down" Unit="Db" Min="-80" Max="-20" Step="1" />
+                  <ui:ParamSlider x:Name="GateRelease" Label="Release" Hint="How gently it closes after a word" Unit="Ms" Min="50" Max="1000" Step="10" Log="True" Margin="0,16,0,0" />
+                  <TextBlock Style="{StaticResource Field.Hint}" TextWrapping="Wrap" Margin="0,16,0,0"
+                             Text="Stay quiet and look at the meter. Set the line just above your room, well under your voice." />
+                </StackPanel>
+                <StackPanel x:Name="DeEsserPanel">
+                  <ui:ParamSlider x:Name="DeEsserAmount" Label="Strength" Unit="Percent" Min="0" Max="100" Step="5" />
+                  <ui:ParamSlider x:Name="DeEsserHz" Label="Works above" Hint="Lower for deep voices, higher for bright ones" Unit="Hz" Min="4000" Max="10000" Step="100" Log="True" Margin="0,16,0,0" />
+                </StackPanel>
+                <Grid x:Name="CompressorPanel">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="24" />
+                    <ColumnDefinition Width="*" />
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <ui:ParamSlider x:Name="CompThreshold" Label="Threshold" Hint="Works above this" Unit="Db" Min="-50" Max="0" Step="1" />
+                  <ui:ParamSlider x:Name="CompRatio" Grid.Column="2" Label="Ratio" Hint="How strongly" Unit="Ratio" Min="1" Max="10" Step="0.1" Log="True" />
+                  <ui:ParamSlider x:Name="CompAttack" Grid.Row="1" Label="Attack" Hint="How fast it reacts" Unit="Ms" Min="1" Max="100" Step="1" Log="True" Margin="0,16,0,0" />
+                  <ui:ParamSlider x:Name="CompRelease" Grid.Row="1" Grid.Column="2" Label="Release" Hint="How fast it lets go" Unit="Ms" Min="30" Max="1000" Step="10" Log="True" Margin="0,16,0,0" />
+                  <ui:ParamSlider x:Name="CompMakeup" Grid.Row="2" Grid.ColumnSpan="3" Label="Makeup gain" Hint="Brings the level back up afterwards" Unit="SignedDb" Min="0" Max="18" Step="0.5" Margin="0,16,0,0" />
+                </Grid>
+                <StackPanel x:Name="LimiterPanel">
+                  <ui:ParamSlider x:Name="LimitCeiling" Label="Never louder than" Hint="−1 dB is right for almost everything" Unit="Db" Min="-12" Max="0" Step="0.5" />
+                </StackPanel>
+              </Grid>
+            </ScrollViewer>
+            <DockPanel Grid.Column="1" Margin="16,0,0,0">
+              <TextBlock x:Name="MeterName" DockPanel.Dock="Top" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+              <ui:LevelMeter x:Name="Meter" HorizontalAlignment="Left" />
+            </DockPanel>
+          </Grid>
+
+          <!-- Equalizer -->
+          <DockPanel x:Name="EqPanel" Grid.Row="2">
+            <Grid x:Name="PointPanel" DockPanel.Dock="Bottom" Margin="0,12,0,0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <ui:ParamSlider x:Name="PointHz" Label="Frequency" Unit="Hz" Min="20" Max="20000" Step="1" Log="True" />
+              <ui:ParamSlider x:Name="PointGain" Grid.Column="2" Label="Gain" Unit="SignedDb" Min="-12" Max="12" Step="0.1" />
+              <ui:ParamSlider x:Name="PointQ" Grid.Column="4" Label="Narrowness" Unit="Q" Min="0.3" Max="10" Step="0.05" Log="True" />
+            </Grid>
+            <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
+              <ListBox x:Name="PointShape" Style="{StaticResource List.Segmented}" Width="240" ItemContainerStyle="{StaticResource ListItem.Segment}"
+                       AutomationProperties.Name="Shape" SelectionChanged="OnShape">
+                <ListBoxItem Content="Bell" />
+                <ListBoxItem Content="Low shelf" />
+                <ListBoxItem Content="High shelf" />
+              </ListBox>
+              <Button x:Name="RemovePoint" DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Remove" Click="OnRemovePoint" />
+              <Button x:Name="AddPoint" AutomationProperties.Name="Add point" DockPanel.Dock="Right" Style="{StaticResource Button.Soft}" Click="OnAddPoint">
+                <StackPanel Orientation="Horizontal">
+                  <ui:IconView Data="{StaticResource Icon.Plus}" Size="{StaticResource Icon.Sm}" VerticalAlignment="Center" />
+                  <TextBlock Text="Add point" Margin="8,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </DockPanel>
+            <ui:EqEditor x:Name="Editor" />
+          </DockPanel>
+        </Grid>
+      </Border>
+    </Grid>
+
+    <!-- ======================== Listen ======================== -->
+    <Border Grid.Row="2" Style="{StaticResource Panel.Card}" Margin="0,12,0,0" Padding="16,12">
+      <DockPanel LastChildFill="False">
+        <ui:PressButton x:Name="Hear" AutomationProperties.Name="Hear yourself" Style="{StaticResource Toggle.Soft}" ToolTip="Plays your mic in your headphones. Off until you turn it on." Click="OnHear">
+          <StackPanel Orientation="Horizontal">
+            <ui:IconView Data="{StaticResource Icon.Headphones}" Size="{StaticResource Icon.Sm}" VerticalAlignment="Center" />
+            <TextBlock x:Name="HearLabel" Text="Hear yourself" Margin="8,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </ui:PressButton>
+        <TextBlock x:Name="HearText" Style="{StaticResource Field.Hint}" Margin="12,0,0,0" VerticalAlignment="Center" />
+
+        <Button x:Name="RecordButton" AutomationProperties.Name="{Binding Text, ElementName=RecordText}" DockPanel.Dock="Right" Style="{StaticResource Button.Soft}" Margin="8,0,0,0" Click="OnRecord">
+          <StackPanel Orientation="Horizontal">
+            <ui:IconView x:Name="RecordGlyph" Data="{StaticResource Icon.Record}" Size="{StaticResource Icon.Sm}" VerticalAlignment="Center" />
+            <TextBlock x:Name="RecordText" Text="Record a 10-second test" Margin="8,0,0,0" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+        <StackPanel x:Name="Takes" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+          <ui:PressButton x:Name="PlayBefore" Style="{StaticResource Toggle.Soft}" Content="Play before" Click="OnPlay" />
+          <ui:PressButton x:Name="PlayAfter" Style="{StaticResource Toggle.Soft}" Content="Play after" Margin="8,0,0,0" Click="OnPlay" />
+        </StackPanel>
+        <TextBlock x:Name="TestText" DockPanel.Dock="Right" Style="{StaticResource Field.Hint}" Margin="0,0,12,0" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+  </Grid>
+</views:LivePage>

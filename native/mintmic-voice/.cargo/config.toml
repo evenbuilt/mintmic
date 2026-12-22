@@ -1,0 +1,3 @@
+# The plugin is loaded by the Windows audio service, so it must not need the Visual C++ runtime.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

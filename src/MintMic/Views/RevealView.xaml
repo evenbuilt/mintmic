@@ -1,0 +1,122 @@
+<views:ScreenBase x:Class="MintMic.Views.RevealView"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="clr-namespace:MintMic.UI"
+                  xmlns:views="clr-namespace:MintMic.Views">
+  <UserControl.Resources>
+    <Style x:Key="Metric.Label" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style x:Key="Metric.Value" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+      <Setter Property="Foreground" Value="{StaticResource B.Text}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+    </Style>
+  </UserControl.Resources>
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border x:Name="RingSpace" Height="{StaticResource Ring.MiniSpace}" />
+
+    <StackPanel x:Name="Header" Grid.Row="1" Margin="{StaticResource Pad.Screen}" Opacity="0">
+      <StackPanel.RenderTransform>
+        <TranslateTransform x:Name="HeaderShift" />
+      </StackPanel.RenderTransform>
+      <TextBlock x:Name="TitleText" Text="Hear the difference" Style="{StaticResource Text.Title}" TextAlignment="Center" />
+      <TextBlock x:Name="BodyText" Text="Both takes play at the same volume." Style="{StaticResource Text.Body}"
+                 TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center"
+                 MaxWidth="{StaticResource Text.MaxWidth}" Margin="0,8,0,0" />
+    </StackPanel>
+
+    <StackPanel x:Name="Body" Grid.Row="2" Margin="32,24,32,0">
+      <StackPanel.RenderTransform>
+        <TranslateTransform x:Name="BodyShift" />
+      </StackPanel.RenderTransform>
+
+      <!-- Before | After -->
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="8" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border x:Name="BeforeCard" Style="{StaticResource Panel.Card}" Padding="16">
+          <StackPanel>
+            <Grid>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="Before" Style="{StaticResource Text.Body}" FontWeight="SemiBold" Foreground="{StaticResource B.Text}" />
+                <TextBlock Text="No tuning" Style="{StaticResource Text.Caption}" FontWeight="Regular" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <ui:PressButton x:Name="PlayBefore" Style="{StaticResource Toggle.Play}" HorizontalAlignment="Right"
+                            AutomationProperties.Name="Play before" ToolTip="Play before" Click="OnPlay">
+                <ui:IconView x:Name="BeforeGlyph" Data="{StaticResource Icon.Play}" Size="{StaticResource Icon.Sm}" />
+              </ui:PressButton>
+            </Grid>
+            <ui:WaveView x:Name="BeforeWave" Height="32" Margin="0,12,0,0" />
+          </StackPanel>
+        </Border>
+
+        <Border x:Name="AfterCard" Grid.Column="2" Style="{StaticResource Panel.Card}" Padding="16">
+          <StackPanel>
+            <Grid>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="After" Style="{StaticResource Text.Body}" FontWeight="SemiBold" Foreground="{StaticResource B.Text}" />
+                <TextBlock x:Name="AfterCaption" Style="{StaticResource Text.Caption}" FontWeight="Regular" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+              <ui:PressButton x:Name="PlayAfter" Style="{StaticResource Toggle.Play}" HorizontalAlignment="Right"
+                            AutomationProperties.Name="Play after" ToolTip="Play after" Click="OnPlay">
+                <ui:IconView x:Name="AfterGlyph" Data="{StaticResource Icon.Play}" Size="{StaticResource Icon.Sm}" />
+              </ui:PressButton>
+            </Grid>
+            <ui:WaveView x:Name="AfterWave" Height="32" Margin="0,12,0,0" />
+          </StackPanel>
+        </Border>
+      </Grid>
+
+      <!-- Measured, not estimated -->
+      <StackPanel x:Name="Metrics" Margin="0,16,0,0">
+        <Grid Height="40">
+          <TextBlock Text="Background noise" Style="{StaticResource Metric.Label}" />
+          <TextBlock x:Name="NoiseValue" Style="{StaticResource Metric.Value}" />
+        </Grid>
+        <Border Style="{StaticResource Panel.Rule}" />
+        <Grid Height="40">
+          <TextBlock Text="Voice level" Style="{StaticResource Metric.Label}" />
+          <TextBlock x:Name="LevelValue" Style="{StaticResource Metric.Value}" />
+        </Grid>
+        <Border Style="{StaticResource Panel.Rule}" />
+        <Grid Height="40">
+          <TextBlock x:Name="ToneLabel" Style="{StaticResource Metric.Label}" />
+          <TextBlock x:Name="ToneValue" Style="{StaticResource Metric.Value}" />
+        </Grid>
+      </StackPanel>
+
+      <Grid x:Name="DiscordNote" Margin="0,8,0,0" Visibility="Collapsed">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <ui:IconView Data="{StaticResource Icon.Alert}" Size="{StaticResource Icon.Sm}" Foreground="{StaticResource B.TextTertiary}"
+                     VerticalAlignment="Top" Margin="0,0,0,0" />
+        <TextBlock x:Name="DiscordText" Grid.Column="1" Margin="8,0,0,0" Style="{StaticResource Text.Caption}" FontWeight="Regular"
+                   TextWrapping="Wrap" />
+      </Grid>
+    </StackPanel>
+
+    <StackPanel Grid.Row="3" Margin="32,0,32,24">
+      <Button x:Name="Primary" Content="Use this" Style="{StaticResource Button.Primary}" IsDefault="True" Click="OnPrimary" />
+      <Grid Height="{StaticResource Control.HeightSm}" Margin="0,8,0,0">
+        <Button x:Name="Secondary" Content="Try again" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Center" Click="OnSecondary" />
+      </Grid>
+    </StackPanel>
+  </Grid>
+</views:ScreenBase>

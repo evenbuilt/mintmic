@@ -1,0 +1,66 @@
+<!--
+  Every color in MintMic, once per theme, and nowhere else. Themes.Use puts one of the two in place.
+  Dark is the original. Light keeps the same mint, red and amber, only deeper, on warm off-white, so everything
+  that has to be read passes WCAG AA (4.5:1) on every surface it sits on.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <ResourceDictionary x:Key="Dark">
+    <!-- Canvas + three surface steps, each a little lighter -->
+    <Color x:Key="C.Bg">#0B0C0E</Color>
+    <Color x:Key="C.Surface1">#111316</Color>
+    <Color x:Key="C.Surface2">#16191D</Color>
+    <Color x:Key="C.Surface3">#1D2025</Color>
+    <Color x:Key="C.Surface2Clear">#0016191D</Color>
+    <Color x:Key="C.Border">#202328</Color>
+    <Color x:Key="C.BorderStrong">#2B2F35</Color>
+
+    <!-- Text. Tertiary reads at 4.5:1 or better on every surface above; disabled is dimmer on purpose. -->
+    <Color x:Key="C.Text">#ECEEF1</Color>
+    <Color x:Key="C.TextSecondary">#9BA1AB</Color>
+    <Color x:Key="C.TextTertiary">#818892</Color>
+    <Color x:Key="C.TextDisabled">#585F69</Color>
+
+    <!-- The one accent: ring, active states, main button. Nothing else. -->
+    <Color x:Key="C.Accent">#46E0B9</Color>
+    <Color x:Key="C.AccentHover">#6CE8C9</Color>
+    <Color x:Key="C.AccentPressed">#35C9A3</Color>
+    <Color x:Key="C.AccentEdge">#9946E0B9</Color>
+    <Color x:Key="C.OnAccent">#04140F</Color>
+    <Color x:Key="C.FocusRing">#B346E0B9</Color>
+
+    <!-- Status, for problem text and icons only -->
+    <Color x:Key="C.Danger">#EF6E69</Color>
+    <Color x:Key="C.DangerSoft">#24EF6E69</Color>
+    <Color x:Key="C.Warning">#E7B55C</Color>
+  </ResourceDictionary>
+
+  <ResourceDictionary x:Key="Light">
+    <!-- Cards are the lightest; the steps after them get darker, for hover, selected and tracks -->
+    <Color x:Key="C.Bg">#F7F5F1</Color>
+    <Color x:Key="C.Surface1">#FFFEFC</Color>
+    <Color x:Key="C.Surface2">#F0EDE7</Color>
+    <Color x:Key="C.Surface3">#E6E2DA</Color>
+    <Color x:Key="C.Surface2Clear">#00F0EDE7</Color>
+    <Color x:Key="C.Border">#E5E1DA</Color>
+    <Color x:Key="C.BorderStrong">#D3CEC5</Color>
+
+    <Color x:Key="C.Text">#15181C</Color>
+    <Color x:Key="C.TextSecondary">#4A505A</Color>
+    <Color x:Key="C.TextTertiary">#5B626D</Color>
+    <Color x:Key="C.TextDisabled">#A0A5AD</Color>
+
+    <Color x:Key="C.Accent">#0D775C</Color>
+    <Color x:Key="C.AccentHover">#0E8164</Color>
+    <Color x:Key="C.AccentPressed">#0B654E</Color>
+    <Color x:Key="C.AccentEdge">#990D775C</Color>
+    <Color x:Key="C.OnAccent">#FFFFFF</Color>
+    <Color x:Key="C.FocusRing">#B30D775C</Color>
+
+    <Color x:Key="C.Danger">#B22A24</Color>
+    <Color x:Key="C.DangerSoft">#1FB22A24</Color>
+    <Color x:Key="C.Warning">#7C5613</Color>
+  </ResourceDictionary>
+
+</ResourceDictionary>

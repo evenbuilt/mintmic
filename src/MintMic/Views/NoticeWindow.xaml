@@ -1,0 +1,33 @@
+<Window x:Class="MintMic.Views.NoticeWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:MintMic.UI"
+        Title="MintMic" Icon="/MintMic;component/Assets/MintMic.ico"
+        Width="{StaticResource Notice.Width}" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource B.Bg}" Foreground="{StaticResource B.Text}"
+        FontFamily="{StaticResource Font.Sans}" FontSize="{StaticResource Type.Body}"
+        UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Ideal">
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="{StaticResource TitleBar.Height}" ResizeBorderThickness="0"
+                  GlassFrameThickness="0,0,0,1" CornerRadius="0" UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+
+  <Grid x:Name="Root" Background="{StaticResource B.Bg}">
+    <Button Style="{StaticResource Button.ChromeClose}" WindowChrome.IsHitTestVisibleInChrome="True" IsCancel="True"
+            HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,4,4,0"
+            ToolTip="Close" AutomationProperties.Name="Close" Click="OnSecondary">
+      <ui:IconView Data="{StaticResource Icon.Close}" Size="{StaticResource Icon.Sm}" />
+    </Button>
+    <StackPanel Margin="32,40,32,24">
+      <ui:IconView x:Name="Glyph" Data="{StaticResource Icon.Alert}" Size="{StaticResource Icon.Lg}" HorizontalAlignment="Center" />
+      <TextBlock x:Name="TitleText" Margin="0,16,0,0" Style="{StaticResource Text.Title}" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock x:Name="BodyText" Margin="0,8,0,0" Style="{StaticResource Text.Body}" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock x:Name="DetailText" Margin="0,12,0,0" Style="{StaticResource Text.Caption}" FontWeight="Regular"
+                 TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" MaxHeight="64" />
+      <TextBox x:Name="Answer" Margin="0,16,0,0" Style="{StaticResource Field.Text}" Visibility="Collapsed" TextChanged="OnAnswer" />
+      <Button x:Name="Primary" Margin="0,24,0,0" Style="{StaticResource Button.Primary}" IsDefault="True" Click="OnPrimary" />
+      <Button x:Name="Secondary" Margin="0,8,0,0" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Center" Click="OnSecondary" />
+    </StackPanel>
+  </Grid>
+</Window>

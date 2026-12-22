@@ -1,0 +1,178 @@
+<views:LivePage x:Class="MintMic.Views.DashboardView"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="clr-namespace:MintMic.UI"
+                  xmlns:views="clr-namespace:MintMic.Views">
+  <Grid Margin="{StaticResource Pad.Page}">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <!-- The mic, and the two things you reach for most -->
+    <DockPanel Height="{StaticResource Control.Height}" LastChildFill="False">
+      <ComboBox x:Name="MicPicker" Style="{StaticResource ComboBox.Plain}" Width="300" ItemTemplate="{StaticResource Choice.Noted}"
+                AutomationProperties.Name="Microphone" SelectionChanged="OnMicPicked" />
+      <Button Style="{StaticResource Button.Soft}" Margin="8,0,0,0" AutomationProperties.Name="Detect mic" ToolTip="Finds the mic you're talking into" Click="OnDetect">
+        <StackPanel Orientation="Horizontal">
+          <ui:IconView Data="{StaticResource Icon.Mic}" Size="{StaticResource Icon.Sm}" VerticalAlignment="Center" />
+          <TextBlock Text="Detect mic" Margin="8,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+
+      <ui:Switch x:Name="Enabled" DockPanel.Dock="Right" Style="{StaticResource Toggle.Switch}" VerticalAlignment="Center" Margin="12,0,4,0"
+                AutomationProperties.Name="MintMic sound" Click="OnEnabled" />
+      <TextBlock DockPanel.Dock="Right" Text="MintMic sound" Style="{StaticResource Field.Label}" Margin="24,0,0,0" />
+      <Button x:Name="MuteButton" AutomationProperties.Name="{Binding Text, ElementName=MuteText}" DockPanel.Dock="Right" Style="{StaticResource Button.Soft}" Click="OnMute">
+        <StackPanel Orientation="Horizontal">
+          <ui:IconView x:Name="MuteGlyph" Data="{StaticResource Icon.Mic}" Size="{StaticResource Icon.Sm}" VerticalAlignment="Center" />
+          <TextBlock x:Name="MuteText" Text="Mute" Margin="8,0,0,0" VerticalAlignment="Center" />
+        </StackPanel>
+      </Button>
+    </DockPanel>
+
+    <!-- Only when something needs attention -->
+    <Border x:Name="Notice" Grid.Row="1" Style="{StaticResource Panel.Card}" Margin="0,8,0,0" Padding="16,4,4,4" Visibility="Collapsed">
+      <DockPanel>
+        <ui:IconView x:Name="NoticeGlyph" Data="{StaticResource Icon.Alert}" Size="{StaticResource Icon.Md}" Foreground="{StaticResource B.Warning}" VerticalAlignment="Center" />
+        <Button x:Name="NoticeButton" DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Click="OnNotice" />
+        <TextBlock x:Name="NoticeText" Margin="12,8,8,8" Style="{StaticResource Text.Body}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+
+    <Grid Grid.Row="2" Margin="0,12,0,0">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="16" />
+        <ColumnDefinition Width="360" />
+      </Grid.ColumnDefinitions>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="*" />
+        <RowDefinition Height="Auto" />
+      </Grid.RowDefinitions>
+
+      <!-- Live -->
+      <Border Style="{StaticResource Panel.Card}">
+        <Grid>
+          <Grid Margin="{StaticResource Pad.Panel}">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="72" />
+            </Grid.RowDefinitions>
+            <ui:VoiceStrip x:Name="Strip" Grid.Row="2" Margin="-19,8,-19,-19" />
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <DockPanel ToolTip="How loud your mic is before MintMic. Aim for peaks between −24 and −6.">
+                <TextBlock DockPanel.Dock="Top" Text="Input" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" />
+                <TextBlock x:Name="NoInput" DockPanel.Dock="Bottom" Text="Not available" Style="{StaticResource Field.Hint}" Visibility="Collapsed" />
+                <ui:LevelMeter x:Name="InputMeter" HorizontalAlignment="Left" />
+              </DockPanel>
+              <Grid Grid.Column="1">
+                <!-- The ring needs its full box for the glow; let it spill over instead of shrinking -->
+                <Canvas Width="0" Height="0" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Grid Canvas.Left="-160" Canvas.Top="-160" Width="{StaticResource Ring.Box}" Height="{StaticResource Ring.Box}">
+                    <ui:VoiceRing x:Name="LiveRing" />
+                    <ui:IconView x:Name="RingGlyph" Data="{StaticResource Icon.Mic}" Size="{StaticResource Icon.Lg}"
+                                 HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Grid>
+                </Canvas>
+              </Grid>
+              <DockPanel Grid.Column="2" ToolTip="What Discord, OBS and every other app hears.">
+                <TextBlock DockPanel.Dock="Top" Text="Output" Style="{StaticResource Text.Caption}" Margin="0,0,0,8" TextAlignment="Right" />
+                <ui:LevelMeter x:Name="OutputMeter" HorizontalAlignment="Right" ScaleOnLeft="True" />
+              </DockPanel>
+            </Grid>
+            <DockPanel Grid.Row="1" Margin="0,12,0,0">
+              <ListBox x:Name="Compare" DockPanel.Dock="Right" Style="{StaticResource List.Segmented}" Width="176" Margin="12,0,0,0"
+                       ItemContainerStyle="{StaticResource ListItem.Segment}" AutomationProperties.Name="Before or after"
+                       ToolTip="Before turns MintMic off for a moment, so you can compare. It goes back by itself when you close the window."
+                       SelectionChanged="OnCompare">
+                <ListBoxItem Content="Before" />
+                <ListBoxItem Content="After" IsSelected="True" />
+              </ListBox>
+              <TextBlock x:Name="Status" Style="{StaticResource Text.Body}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </DockPanel>
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Numbers -->
+      <Border Grid.Row="1" Style="{StaticResource Panel.Card}" Margin="0,12,0,0" Padding="20,0">
+        <UniformGrid Rows="1" Height="{StaticResource Row.Height}">
+          <StackPanel VerticalAlignment="Center" ToolTip="How much later your voice arrives because of MintMic. Noise removal needs most of it.">
+            <TextBlock Text="Added delay" Style="{StaticResource Field.Hint}" />
+            <TextBlock x:Name="Latency" Text="–" Style="{StaticResource Field.Label}" />
+          </StackPanel>
+          <StackPanel VerticalAlignment="Center" ToolTip="What this window uses. Your sound itself runs inside Windows audio and carries on with MintMic closed.">
+            <TextBlock Text="CPU" Style="{StaticResource Field.Hint}" />
+            <TextBlock x:Name="Cpu" Text="–" Style="{StaticResource Field.Label}" />
+          </StackPanel>
+          <StackPanel VerticalAlignment="Center" ToolTip="How often your mic hit its limit since you opened this page. If it happens, turn down the mic's own gain.">
+            <TextBlock Text="Clipping" Style="{StaticResource Field.Hint}" />
+            <TextBlock x:Name="Clipping" Text="None" Style="{StaticResource Field.Label}" />
+          </StackPanel>
+        </UniformGrid>
+      </Border>
+
+      <!-- Controls -->
+      <ScrollViewer Grid.Column="2" Grid.RowSpan="2" VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel>
+          <Border Style="{StaticResource Panel.Card}" Padding="{StaticResource Pad.Panel}">
+            <StackPanel>
+              <DockPanel Height="20">
+                <TextBlock x:Name="Unsaved" DockPanel.Dock="Right" Style="{StaticResource Field.Value}" Visibility="Collapsed">
+                  <Hyperlink Click="OnSave">Save changes</Hyperlink>
+                </TextBlock>
+                <TextBlock Text="Profile" Style="{StaticResource Field.Label}" />
+              </DockPanel>
+              <DockPanel Margin="0,8,0,0">
+                <Button DockPanel.Dock="Right" Margin="8,0,0,0" AutomationProperties.Name="Retune" Style="{StaticResource Button.Soft}" ToolTip="Listens to you again and tunes from scratch" Click="OnRetune">
+                  <StackPanel Orientation="Horizontal">
+                    <ui:IconView Data="{StaticResource Icon.Retry}" Size="{StaticResource Icon.Sm}" VerticalAlignment="Center" />
+                    <TextBlock Text="Retune" Margin="8,0,0,0" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <ComboBox x:Name="ProfilePicker" Style="{StaticResource ComboBox.Plain}" ItemTemplate="{StaticResource Choice.Noted}"
+                          AutomationProperties.Name="Profile" SelectionChanged="OnProfilePicked" />
+              </DockPanel>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource Panel.Card}" Margin="0,12,0,0" Padding="{StaticResource Pad.Panel}">
+            <StackPanel>
+              <TextBlock Text="Mode" Style="{StaticResource Field.Label}" />
+              <ListBox x:Name="Modes" Margin="0,8,0,0" Style="{StaticResource List.Segmented}" AutomationProperties.Name="Mode" SelectionChanged="OnModeChanged">
+                <ListBox.ItemContainerStyle>
+                  <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListItem.Segment}">
+                    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+                  </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                  <DataTemplate DataType="{x:Type views:ModeCard}">
+                    <TextBlock Text="{Binding Title}" ToolTip="{Binding Blurb}" />
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock x:Name="ModeHint" Style="{StaticResource Field.Hint}" Margin="0,8,0,0" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource Panel.Card}" Margin="0,12,0,0" Padding="20,14,20,6">
+            <StackPanel>
+              <ui:ParamSlider x:Name="Warmth" Label="Warmth" Unit="Signed" Min="-6" Max="6" Step="0.5" />
+              <ui:ParamSlider x:Name="Clarity" Label="Clarity" Unit="Signed" Min="-6" Max="6" Step="0.5" Margin="0,8,0,0" />
+              <ui:ParamSlider x:Name="Noise" Label="Noise removal" Min="0" Max="3" Step="1" Steps="True" Margin="0,8,0,0" />
+              <ui:ParamSlider x:Name="Volume" Label="Volume" Unit="SignedDb" Min="-12" Max="12" Step="0.5" Margin="0,8,0,0" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Grid>
+</views:LivePage>

@@ -1,0 +1,17 @@
+[package]
+name = "mintmic-voice"
+version = "1.0.0"
+edition = "2021"
+description = "MintMic's voice stages: noise gate, de-esser, compressor, volume and limiter"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# Panics are caught at the plugin's edge. Aborting would take Windows' audio down with it.
+panic = "unwind"
+strip = true

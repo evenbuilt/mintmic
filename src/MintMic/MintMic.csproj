@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>MintMic</AssemblyName>
+    <RootNamespace>MintMic</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\MintMic.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+    <Product>MintMic</Product>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <TieredPGO>true</TieredPGO>
+    <!-- Small and quiet in the tray: no background GC thread. -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+  </PropertyGroup>
+
+  <!--
+    The Community tab is only in the official edition. The open source build leaves the Community folder out,
+    or is built with -p:HasCommunity=false.
+  -->
+  <PropertyGroup>
+    <HasCommunity Condition="'$(HasCommunity)' == '' And Exists('Community')">true</HasCommunity>
+    <DefineConstants Condition="'$(HasCommunity)' == 'true'">$(DefineConstants);COMMUNITY</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(HasCommunity)' != 'true'">
+    <Compile Remove="Community\**" />
+    <Page Remove="Community\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.2.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\Fonts\*.ttf" />
+    <Resource Include="Assets\MintMic.ico" />
+    <EmbeddedResource Include="Assets\Plugins\rnnoise_mono.dll" LogicalName="MintMic.Plugins.rnnoise_mono.dll" />
+    <EmbeddedResource Include="Assets\Plugins\mintmic_voice.dll" LogicalName="MintMic.Plugins.mintmic_voice.dll" />
+    <EmbeddedResource Include="Assets\Engine\mintmic-engine.exe" LogicalName="MintMic.Engine.mintmic-engine.exe" />
+    <EmbeddedResource Include="Assets\Engine\LICENSES.txt" LogicalName="MintMic.Engine.LICENSES.txt" />
+    <EmbeddedResource Include="Assets\Plugins\RNNOISE-LICENSE.txt" LogicalName="MintMic.Plugins.RNNOISE-LICENSE.txt" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,108 @@
+<UserControl x:Class="MintMic.Views.DetectView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="clr-namespace:MintMic.UI"
+             xmlns:views="clr-namespace:MintMic.Views">
+
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <!-- Room for the ring, which lives in the window and moves on its own -->
+    <Border x:Name="RingSpace" Height="{StaticResource Ring.HeroSpace}" />
+
+    <Button x:Name="BackButton" Style="{StaticResource Button.Icon}" HorizontalAlignment="Left" VerticalAlignment="Top"
+            Margin="24,8,0,0" ToolTip="Back" AutomationProperties.Name="Back" IsCancel="True">
+      <ui:IconView Data="{StaticResource Icon.Back}" Size="{StaticResource Icon.Md}" />
+    </Button>
+
+    <!-- Header -->
+    <StackPanel x:Name="Header" Grid.Row="1" Margin="{StaticResource Pad.Screen}" Opacity="0">
+      <StackPanel.RenderTransform>
+        <TranslateTransform x:Name="HeaderShift" />
+      </StackPanel.RenderTransform>
+
+      <StackPanel x:Name="Eyebrow" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8" Visibility="Collapsed">
+        <ui:IconView Data="{StaticResource Icon.Check}" Size="{StaticResource Icon.Sm}"
+                     Foreground="{StaticResource B.Accent}" VerticalAlignment="Center" />
+        <TextBlock Text="Found your mic" Margin="8,0,0,0" Style="{StaticResource Text.Caption}"
+                   Foreground="{StaticResource B.TextSecondary}" VerticalAlignment="Center" />
+      </StackPanel>
+
+      <TextBlock x:Name="TitleText" Style="{StaticResource Text.Title}" TextAlignment="Center" TextWrapping="Wrap" />
+
+      <TextBlock x:Name="MicName" Style="{StaticResource Text.Display}" TextAlignment="Center"
+                 TextTrimming="CharacterEllipsis" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+        <TextBlock.RenderTransform>
+          <TransformGroup>
+            <ScaleTransform x:Name="MicNameScale" />
+            <TranslateTransform x:Name="MicNameShift" />
+          </TransformGroup>
+        </TextBlock.RenderTransform>
+      </TextBlock>
+
+      <TextBlock x:Name="BodyText" Style="{StaticResource Text.Body}" TextAlignment="Center" TextWrapping="Wrap"
+                 HorizontalAlignment="Center" MaxWidth="{StaticResource Text.MaxWidth}" Margin="0,8,0,0" />
+    </StackPanel>
+
+    <!-- Mic list (several mics) -->
+    <ListBox x:Name="MicList" Grid.Row="2" Margin="32,24,32,16" VerticalAlignment="Top"
+             Style="{StaticResource List.Plain}" Visibility="Collapsed"
+             AutomationProperties.Name="Microphones">
+      <ListBox.ItemContainerStyle>
+        <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListItem.Row}">
+          <Setter Property="IsEnabled" Value="{Binding IsUsable}" />
+          <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+        </Style>
+      </ListBox.ItemContainerStyle>
+      <ListBox.ItemTemplate>
+        <DataTemplate DataType="{x:Type views:MicRow}">
+          <Grid Margin="16,0">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto" />
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <ui:IconView Data="{Binding Icon}" Size="{StaticResource Icon.Md}" VerticalAlignment="Center"
+                         Foreground="{StaticResource B.TextSecondary}" />
+            <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" FontWeight="Medium"
+                         Foreground="{StaticResource B.Text}" TextTrimming="CharacterEllipsis" />
+              <TextBlock x:Name="Detail" Text="{Binding Detail}" Style="{StaticResource Text.Caption}"
+                         FontWeight="Regular" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <Border Grid.Column="2" Width="{StaticResource Meter.Width}" Height="{StaticResource Meter.Height}"
+                    CornerRadius="{StaticResource Radius.Pill}" Background="{StaticResource B.Surface3}"
+                    VerticalAlignment="Center">
+              <Border x:Name="MeterFill" HorizontalAlignment="Left" Width="{Binding MeterWidth}"
+                      CornerRadius="{StaticResource Radius.Pill}" Background="{StaticResource B.TextTertiary}" />
+            </Border>
+          </Grid>
+          <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+              <Setter TargetName="MeterFill" Property="Background" Value="{StaticResource B.Accent}" />
+            </DataTrigger>
+            <DataTrigger Binding="{Binding IsBest}" Value="True">
+              <Setter TargetName="Detail" Property="Foreground" Value="{StaticResource B.Text}" />
+            </DataTrigger>
+          </DataTemplate.Triggers>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+
+    <!-- Actions -->
+    <StackPanel Grid.Row="3" Margin="32,0,32,24">
+      <Button x:Name="Primary" Style="{StaticResource Button.Primary}" IsDefault="True" Click="OnPrimary" />
+      <Grid Height="{StaticResource Control.HeightSm}" Margin="0,8,0,0">
+        <Button x:Name="Secondary" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Center"
+                Visibility="Collapsed" Click="OnSecondary" />
+        <TextBlock x:Name="Footnote" Text="Everything stays on this PC" Style="{StaticResource Text.Caption}"
+                   FontWeight="Regular" HorizontalAlignment="Center" VerticalAlignment="Center" />
+      </Grid>
+    </StackPanel>
+  </Grid>
+</UserControl>

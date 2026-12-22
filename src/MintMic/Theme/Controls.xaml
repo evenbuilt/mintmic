@@ -1,0 +1,1684 @@
+<!--
+  Control styles. Every visual value comes from Theme.xaml.
+  States designed per control: hover, pressed, keyboard focus, disabled, loading.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:ui="clr-namespace:MintMic.UI">
+
+  <ResourceDictionary.MergedDictionaries>
+    <ResourceDictionary Source="/MintMic;component/Theme/Theme.xaml" />
+    <ResourceDictionary Source="/MintMic;component/Theme/Icons.xaml" />
+  </ResourceDictionary.MergedDictionaries>
+
+  <!-- ============================== TEXT =============================== -->
+  <Style x:Key="Text.Caption" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Caption}" />
+    <Setter Property="LineHeight" Value="{StaticResource Line.Caption}" />
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Foreground" Value="{StaticResource B.TextTertiary}" />
+  </Style>
+
+  <Style x:Key="Text.Body" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="LineHeight" Value="{StaticResource Line.Body}" />
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+    <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}" />
+  </Style>
+
+  <Style x:Key="Text.Title" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Title}" />
+    <Setter Property="LineHeight" Value="{StaticResource Line.Title}" />
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource B.Text}" />
+  </Style>
+
+  <Style x:Key="Text.Display" TargetType="TextBlock">
+    <Setter Property="FontFamily" Value="{StaticResource Font.Display}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Display}" />
+    <Setter Property="LineHeight" Value="{StaticResource Line.Display}" />
+    <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{StaticResource B.Text}" />
+  </Style>
+
+  <!-- ============================== FOCUS ============================== -->
+  <!-- Shown only when focus arrives by keyboard, never after a mouse click -->
+  <Style x:Key="Focus.Ring">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border Margin="-4" CornerRadius="{StaticResource Radius.Focus}" BorderThickness="1.5"
+                  BorderBrush="{StaticResource B.FocusRing}" SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Focus.RingSm">
+    <Setter Property="Control.Template">
+      <Setter.Value>
+        <ControlTemplate>
+          <Border CornerRadius="{StaticResource Radius.Sm}" BorderThickness="1.5"
+                  BorderBrush="{StaticResource B.FocusRing}" SnapsToDevicePixels="True" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ========================== PRIMARY BUTTON ========================= -->
+  <Style x:Key="Button.Primary" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.Height}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+              <ScaleTransform x:Name="Press" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentHover}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentPressed}" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.98" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.98" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.TextDisabled}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Accent}" />
+              </Border.Background>
+            </Border>
+            <StackPanel x:Name="Face" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.OnAccent}" />
+              </TextElement.Foreground>
+              <Path x:Name="Spinner" Width="16" Height="16" Margin="0,0,8,0" Visibility="Collapsed"
+                    Data="{StaticResource Icon.Spinner}" StrokeThickness="{StaticResource Icon.Stroke}"
+                    StrokeStartLineCap="Round" StrokeEndLineCap="Round" RenderTransformOrigin="0.5,0.5"
+                    Stroke="{Binding (TextElement.Foreground), RelativeSource={RelativeSource Self}}">
+                <Path.RenderTransform>
+                  <RotateTransform x:Name="SpinAngle" />
+                </Path.RenderTransform>
+              </Path>
+              <ContentPresenter ui:Ui.PassInk="True" RecognizesAccessKey="True" VerticalAlignment="Center" />
+            </StackPanel>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="ui:Ui.IsLoading" Value="True">
+              <Setter TargetName="Spinner" Property="Visibility" Value="Visible" />
+              <Setter Property="IsHitTestVisible" Value="False" />
+              <Setter Property="Cursor" Value="Arrow" />
+              <Setter TargetName="Face" Property="Opacity" Value="0.8" />
+              <Trigger.EnterActions>
+                <BeginStoryboard x:Name="Spin">
+                  <Storyboard RepeatBehavior="Forever">
+                    <DoubleAnimation Storyboard.TargetName="SpinAngle" Storyboard.TargetProperty="Angle"
+                                     From="0" To="360" Duration="{StaticResource Motion.Spin}" />
+                  </Storyboard>
+                </BeginStoryboard>
+              </Trigger.EnterActions>
+              <Trigger.ExitActions>
+                <StopStoryboard BeginStoryboardName="Spin" />
+              </Trigger.ExitActions>
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- =========================== GHOST BUTTON ========================== -->
+  <Style x:Key="Button.Ghost" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.TextDisabled}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2Clear}" />
+              </Border.Background>
+            </Border>
+            <ContentPresenter ui:Ui.PassInk="True" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextSecondary}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- =========================== SOFT BUTTON =========================== -->
+  <!-- A visible button for toolbars, quieter than the main one. The toggle version gets an accent edge while on. -->
+  <Style x:Key="Button.Soft" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.BorderStrong}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.TextDisabled}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="1" BorderBrush="{StaticResource B.BorderStrong}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2}" />
+              </Border.Background>
+            </Border>
+            <ContentPresenter ui:Ui.PassInk="True" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.Text}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Toggle.Soft" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.BorderStrong}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.TextDisabled}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CheckStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unchecked" />
+                <VisualState x:Name="Checked">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="1" x:Name="Box" BorderBrush="{StaticResource B.BorderStrong}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2}" />
+              </Border.Background>
+            </Border>
+            <Border x:Name="On" CornerRadius="{StaticResource Radius.Md}" BorderThickness="1.5" BorderBrush="{StaticResource B.Accent}" Opacity="0" />
+            <ContentPresenter ui:Ui.PassInk="True" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.Text}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ======================== TITLE BAR BUTTONS ======================== -->
+  <Style x:Key="Button.Chrome" TargetType="Button">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Width" Value="{StaticResource Control.Chrome}" />
+    <Setter Property="Height" Value="{StaticResource Control.Chrome}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.RingSm}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled" />
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border Margin="1.5" CornerRadius="{StaticResource Radius.Sm}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2Clear}" />
+              </Border.Background>
+            </Border>
+            <ContentPresenter ui:Ui.PassInk="True" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextTertiary}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="Button.ChromeClose" TargetType="Button" BasedOn="{StaticResource Button.Chrome}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.DangerSoft}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Danger}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.DangerSoft}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled" />
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border Margin="1.5" CornerRadius="{StaticResource Radius.Sm}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2Clear}" />
+              </Border.Background>
+            </Border>
+            <ContentPresenter ui:Ui.PassInk="True" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextTertiary}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- List items have no built-in pressed state, so rows and cards share this small push-in -->
+  <Storyboard x:Key="Press.Down">
+    <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="0.985" Duration="{StaticResource Motion.Fast}" EasingFunction="{StaticResource Ease.Out}" />
+    <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="0.985" Duration="{StaticResource Motion.Fast}" EasingFunction="{StaticResource Ease.Out}" />
+  </Storyboard>
+  <Storyboard x:Key="Press.Up">
+    <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleX" To="1" Duration="{StaticResource Motion.Fast}" EasingFunction="{StaticResource Ease.Out}" />
+    <DoubleAnimation Storyboard.TargetName="Press" Storyboard.TargetProperty="ScaleY" To="1" Duration="{StaticResource Motion.Fast}" EasingFunction="{StaticResource Ease.Out}" />
+  </Storyboard>
+
+  <!-- ============================ LIST ROWS ============================ -->
+  <Style x:Key="List.Plain" TargetType="ListBox">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Auto" />
+    <Setter Property="ScrollViewer.CanContentScroll" Value="False" />
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Once" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <ScrollViewer Focusable="False" CanContentScroll="False">
+            <ItemsPresenter />
+          </ScrollViewer>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ListItem.Row" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Row.Height}" />
+    <Setter Property="Margin" Value="0,0,0,8" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+              <ScaleTransform x:Name="Press" />
+            </Grid.RenderTransform>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="Opacity" To="0.45" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="SelectionStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Slow}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unselected" />
+                <VisualState x:Name="Selected">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentEdge}" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="SelectFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="SelectedUnfocused">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentEdge}" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="SelectFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="Body" CornerRadius="{StaticResource Radius.Md}" BorderThickness="1">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface1}" />
+              </Border.Background>
+              <Border.BorderBrush>
+                <SolidColorBrush x:Name="Edge" Color="{StaticResource C.Border}" />
+              </Border.BorderBrush>
+              <Grid>
+                <Border x:Name="SelectFill" CornerRadius="9" Background="{StaticResource B.Surface2}" Opacity="0" />
+                <ContentPresenter />
+              </Grid>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <EventTrigger RoutedEvent="UIElement.PreviewMouseLeftButtonDown">
+              <BeginStoryboard Storyboard="{StaticResource Press.Down}" />
+            </EventTrigger>
+            <EventTrigger RoutedEvent="UIElement.PreviewMouseLeftButtonUp">
+              <BeginStoryboard Storyboard="{StaticResource Press.Up}" />
+            </EventTrigger>
+            <EventTrigger RoutedEvent="UIElement.MouseLeave">
+              <BeginStoryboard Storyboard="{StaticResource Press.Up}" />
+            </EventTrigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================ SCROLLING ============================ -->
+  <Style x:Key="ScrollBar.Page" TargetType="RepeatButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="RepeatButton">
+          <Border Background="Transparent" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ScrollBar.Thumb" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="IsTabStop" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Border x:Name="Grip" CornerRadius="3" Background="{StaticResource B.Surface3}" />
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Grip" Property="Background" Value="{StaticResource B.BorderStrong}" />
+            </Trigger>
+            <Trigger Property="IsDragging" Value="True">
+              <Setter TargetName="Grip" Property="Background" Value="{StaticResource B.TextTertiary}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ScrollBar">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Width" Value="{StaticResource ScrollBar.Size}" />
+    <Setter Property="MinWidth" Value="{StaticResource ScrollBar.Size}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollBar">
+          <Track x:Name="PART_Track" IsDirectionReversed="True">
+            <Track.DecreaseRepeatButton>
+              <RepeatButton Style="{StaticResource ScrollBar.Page}" Command="ScrollBar.PageUpCommand" />
+            </Track.DecreaseRepeatButton>
+            <Track.IncreaseRepeatButton>
+              <RepeatButton Style="{StaticResource ScrollBar.Page}" Command="ScrollBar.PageDownCommand" />
+            </Track.IncreaseRepeatButton>
+            <Track.Thumb>
+              <Thumb Style="{StaticResource ScrollBar.Thumb}" />
+            </Track.Thumb>
+          </Track>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Style.Triggers>
+      <Trigger Property="Orientation" Value="Horizontal">
+        <Setter Property="Width" Value="Auto" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Height" Value="{StaticResource ScrollBar.Size}" />
+        <Setter Property="MinHeight" Value="{StaticResource ScrollBar.Size}" />
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="ScrollBar">
+              <Track x:Name="PART_Track" IsDirectionReversed="False">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Style="{StaticResource ScrollBar.Page}" Command="ScrollBar.PageLeftCommand" />
+                </Track.DecreaseRepeatButton>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Style="{StaticResource ScrollBar.Page}" Command="ScrollBar.PageRightCommand" />
+                </Track.IncreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Style="{StaticResource ScrollBar.Thumb}" />
+                </Track.Thumb>
+              </Track>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Scrollbar floats in the side gutter so it never covers content -->
+  <Style TargetType="ScrollViewer">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ScrollViewer">
+          <Grid>
+            <ScrollContentPresenter x:Name="PART_ScrollContentPresenter" Margin="{TemplateBinding Padding}"
+                                    CanContentScroll="{TemplateBinding CanContentScroll}" />
+            <ScrollBar x:Name="PART_VerticalScrollBar" HorizontalAlignment="Right" Margin="0,0,-16,0" Orientation="Vertical"
+                       Maximum="{TemplateBinding ScrollableHeight}" ViewportSize="{TemplateBinding ViewportHeight}"
+                       Value="{TemplateBinding VerticalOffset}" Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}" />
+            <ScrollBar x:Name="PART_HorizontalScrollBar" VerticalAlignment="Bottom" Margin="0,0,0,-16" Orientation="Horizontal"
+                       Maximum="{TemplateBinding ScrollableWidth}" ViewportSize="{TemplateBinding ViewportWidth}"
+                       Value="{TemplateBinding HorizontalOffset}" Visibility="{TemplateBinding ComputedHorizontalScrollBarVisibility}" />
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================ HYPERLINK ============================ -->
+  <Style TargetType="Hyperlink">
+    <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}" />
+    <Setter Property="TextDecorations" Value="{x:Null}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Style.Triggers>
+      <Trigger Property="IsMouseOver" Value="True">
+        <Setter Property="Foreground" Value="{StaticResource B.Text}" />
+        <Setter Property="TextDecorations" Value="Underline" />
+      </Trigger>
+      <Trigger Property="IsKeyboardFocused" Value="True">
+        <Setter Property="Foreground" Value="{StaticResource B.Accent}" />
+        <Setter Property="TextDecorations" Value="Underline" />
+      </Trigger>
+    </Style.Triggers>
+  </Style>
+
+  <!-- Label on the left, its explanation under it, its value on the right -->
+  <Style x:Key="Field.Label" TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+    <Setter Property="Foreground" Value="{StaticResource B.Text}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style x:Key="Field.Hint" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+    <Setter Property="FontWeight" Value="Regular" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style x:Key="Field.Value" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+    <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Typography.NumeralAlignment" Value="Tabular" />
+  </Style>
+  <!-- The hairline between two rows of a card -->
+  <Style x:Key="Panel.Rule" TargetType="Border">
+    <Setter Property="Height" Value="1" />
+    <Setter Property="Background" Value="{StaticResource B.Border}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <!-- ============================== PANELS ============================= -->
+  <Style x:Key="Panel.Card" TargetType="Border">
+    <Setter Property="Background" Value="{StaticResource B.Surface1}" />
+    <Setter Property="BorderBrush" Value="{StaticResource B.Border}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{StaticResource Radius.Lg}" />
+    <Setter Property="SnapsToDevicePixels" Value="True" />
+  </Style>
+
+  <!-- ========================== DANGER BUTTON ========================== -->
+  <Style x:Key="Button.Danger" TargetType="Button" BasedOn="{StaticResource Button.Ghost}">
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.DangerSoft}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.DangerSoft}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.TextDisabled}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2Clear}" />
+              </Border.Background>
+            </Border>
+            <ContentPresenter ui:Ui.PassInk="True" Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.Danger}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- =========================== ICON BUTTON =========================== -->
+  <!-- Square 40, for back and settings. Same chrome as the title bar buttons. -->
+  <Style x:Key="Button.Icon" TargetType="Button" BasedOn="{StaticResource Button.Chrome}">
+    <Setter Property="Width" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+  </Style>
+
+  <!-- =========================== PLAY TOGGLE =========================== -->
+  <!-- Checked = playing. Filled with the accent only while it plays. -->
+  <Style x:Key="Toggle.Play" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Width" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.BorderStrong}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.TextDisabled}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CheckStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Base}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unchecked" />
+                <VisualState x:Name="Checked">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="On" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.OnAccent}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="1" BorderBrush="{StaticResource B.BorderStrong}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2}" />
+              </Border.Background>
+            </Border>
+            <Border x:Name="On" CornerRadius="{StaticResource Radius.Md}" Background="{StaticResource B.Accent}" Opacity="0" />
+            <ContentPresenter ui:Ui.PassInk="True" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextSecondary}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- =========================== FIELD TOGGLE ========================== -->
+  <!-- A field-like control that captures input while checked (the shortcut box). -->
+  <Style x:Key="Toggle.Field" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Padding" Value="16,0" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.TextDisabled}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CheckStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unchecked" />
+                <VisualState x:Name="Checked">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentEdge}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="1">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface1}" />
+              </Border.Background>
+              <Border.BorderBrush>
+                <SolidColorBrush x:Name="Edge" Color="{StaticResource C.BorderStrong}" />
+              </Border.BorderBrush>
+            </Border>
+            <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.Text}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ========================== TOGGLE SWITCH ========================== -->
+  <Style x:Key="Toggle.Switch" TargetType="CheckBox">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="CheckBox">
+          <Grid Width="40" Height="24" Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="KnobSize" Storyboard.TargetProperty="ScaleX" To="1.15" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Body" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CheckStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Slow}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unchecked" />
+                <VisualState x:Name="Checked">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="KnobShift" Storyboard.TargetProperty="X" To="16" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="TrackOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="Color" To="{StaticResource C.OnAccent}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Indeterminate" />
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Grid x:Name="Body">
+              <Border CornerRadius="12" Background="{StaticResource B.Surface3}" BorderBrush="{StaticResource B.BorderStrong}" BorderThickness="1" />
+              <Border x:Name="TrackOn" CornerRadius="12" Background="{StaticResource B.Accent}" Opacity="0" />
+              <Ellipse Width="16" Height="16" HorizontalAlignment="Left" Margin="4,0,0,0" RenderTransformOrigin="0.5,0.5">
+                <Ellipse.Fill>
+                  <SolidColorBrush x:Name="Knob" Color="{StaticResource C.TextSecondary}" />
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                  <TransformGroup>
+                    <ScaleTransform x:Name="KnobSize" />
+                    <TranslateTransform x:Name="KnobShift" />
+                  </TransformGroup>
+                </Ellipse.RenderTransform>
+              </Ellipse>
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================== SLIDER ============================= -->
+  <Style x:Key="Slider.Thumb" TargetType="Thumb">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Thumb">
+          <Grid Width="24" Height="24" Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1.15" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1.15" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleX" To="1.25" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="Grow" Storyboard.TargetProperty="ScaleY" To="1.25" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled" />
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Ellipse Width="14" Height="14" Fill="{StaticResource B.Text}" RenderTransformOrigin="0.5,0.5">
+              <Ellipse.RenderTransform>
+                <ScaleTransform x:Name="Grow" />
+              </Ellipse.RenderTransform>
+            </Ellipse>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Thin track, filled from zero (Warmth and Clarity go both ways). Ticks mark the steps. -->
+  <Style x:Key="Slider.Line" TargetType="Slider">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="IsSnapToTickEnabled" Value="True" />
+    <Setter Property="IsMoveToPointEnabled" Value="True" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.RingSm}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Slider">
+          <Grid x:Name="Body" Background="Transparent">
+            <Border Height="{StaticResource Meter.Height}" CornerRadius="{StaticResource Radius.Pill}" Margin="12,0"
+                    Background="{StaticResource B.Surface3}" VerticalAlignment="Center" />
+            <TickBar x:Name="Ticks" Height="{StaticResource Meter.Height}" VerticalAlignment="Center"
+                     Placement="Top" Fill="{StaticResource B.TextDisabled}" Visibility="Collapsed" />
+            <ui:SliderFill Margin="12,0" Value="{TemplateBinding Value}" Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}" />
+            <Track x:Name="PART_Track">
+              <Track.DecreaseRepeatButton>
+                <RepeatButton Style="{StaticResource ScrollBar.Page}" Command="Slider.DecreaseLarge" />
+              </Track.DecreaseRepeatButton>
+              <Track.IncreaseRepeatButton>
+                <RepeatButton Style="{StaticResource ScrollBar.Page}" Command="Slider.IncreaseLarge" />
+              </Track.IncreaseRepeatButton>
+              <Track.Thumb>
+                <Thumb Style="{StaticResource Slider.Thumb}" />
+              </Track.Thumb>
+            </Track>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <Trigger Property="TickPlacement" Value="TopLeft">
+              <Setter TargetName="Ticks" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Body" Property="Opacity" Value="0.4" />
+              <Setter Property="Cursor" Value="Arrow" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================= SIDEBAR ============================= -->
+  <Style x:Key="List.Nav" TargetType="ListBox">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Contained" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <ItemsPresenter />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ListItem.Nav" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="64" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.RingSm}" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Title}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Row" CornerRadius="{StaticResource Radius.Md}" Background="Transparent">
+            <ContentPresenter x:Name="Text" HorizontalAlignment="Center" VerticalAlignment="Center"
+                              TextElement.Foreground="{StaticResource B.TextSecondary}" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{StaticResource B.Surface1}" />
+              <Setter TargetName="Text" Property="TextElement.Foreground" Value="{StaticResource B.Text}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{StaticResource B.Surface2}" />
+              <Setter TargetName="Text" Property="TextElement.Foreground" Value="{StaticResource B.Text}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <DataTemplate x:Key="Nav.Item">
+    <StackPanel>
+      <ui:IconView x:Name="Glyph" Data="{Binding Icon}" Size="{StaticResource Icon.Md}" HorizontalAlignment="Center" />
+      <TextBlock Text="{Binding Title}" Margin="0,6,0,0" FontFamily="{StaticResource Font.Sans}" FontSize="{StaticResource Type.Caption}"
+                 FontWeight="Medium" HorizontalAlignment="Center" />
+    </StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+        <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource B.Accent}" />
+      </DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
+  <!-- Name on the left, a quiet note on the right: mics and profiles in their pickers -->
+  <DataTemplate x:Key="Choice.Noted">
+    <DockPanel>
+      <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Style="{StaticResource Field.Hint}" Margin="12,0,0,0" VerticalAlignment="Center" />
+      <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+    </DockPanel>
+  </DataTemplate>
+
+  <!-- ============================= STAGES ============================== -->
+  <!-- One stage of the chain in the Sound page's list. The switch sits next to it, not in it. -->
+  <Style x:Key="ListItem.Stage" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="48" />
+    <Setter Property="Margin" Value="0,0,0,3" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.RingSm}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="AutomationProperties.Name" Value="{Binding Name}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Border x:Name="Row" CornerRadius="{StaticResource Radius.Md}" Background="Transparent" Padding="12,0">
+            <ContentPresenter VerticalAlignment="Center" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{StaticResource B.Surface2}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{StaticResource B.Surface3}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================ TEXT FIELD =========================== -->
+  <Style x:Key="Field.Text" TargetType="TextBox">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="Foreground" Value="{StaticResource B.Text}" />
+    <Setter Property="CaretBrush" Value="{StaticResource B.Text}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource B.Accent}" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="Box" Background="{StaticResource B.Surface1}" BorderBrush="{StaticResource B.BorderStrong}" BorderThickness="1"
+                  CornerRadius="{StaticResource Radius.Md}" Padding="12,0">
+            <Grid>
+              <TextBlock x:Name="Empty" Text="{TemplateBinding Tag}" Style="{StaticResource Text.Body}" Foreground="{StaticResource B.TextTertiary}"
+                         Margin="2,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" IsHitTestVisible="False" Visibility="Collapsed" />
+              <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False"
+                            HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Empty" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource B.AccentEdge}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Several lines. What the Tag says shows while it's empty, like in Field.Text. -->
+  <Style x:Key="Field.Area" TargetType="TextBox" BasedOn="{StaticResource Field.Text}">
+    <Setter Property="Height" Value="84" />
+    <Setter Property="AcceptsReturn" Value="True" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <Border x:Name="Box" Background="{StaticResource B.Surface1}" BorderBrush="{StaticResource B.BorderStrong}" BorderThickness="1"
+                  CornerRadius="{StaticResource Radius.Md}" Padding="12,8,4,8">
+            <Grid>
+              <TextBlock x:Name="Empty" Text="{TemplateBinding Tag}" Style="{StaticResource Text.Body}" Foreground="{StaticResource B.TextTertiary}"
+                         Margin="2,0,8,0" TextWrapping="Wrap" IsHitTestVisible="False" Visibility="Collapsed" />
+              <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="Text" Value="">
+              <Setter TargetName="Empty" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+              <Setter TargetName="Box" Property="BorderBrush" Value="{StaticResource B.AccentEdge}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- Text to read, scroll and copy, not to change -->
+  <Style x:Key="Field.Read" TargetType="TextBox">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="IsReadOnly" Value="True" />
+    <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Caption}" />
+    <Setter Property="Foreground" Value="{StaticResource B.TextSecondary}" />
+    <Setter Property="SelectionBrush" Value="{StaticResource B.Accent}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.RingSm}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="TextBox">
+          <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- ============================ SEGMENTED ============================ -->
+  <Style x:Key="List.Segmented" TargetType="ListBox">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle" />
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <UniformGrid Rows="1" />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <Border Height="{StaticResource Control.HeightSm}" Padding="3" CornerRadius="{StaticResource Radius.Md}"
+                  Background="{StaticResource B.Surface1}" BorderBrush="{StaticResource B.Border}" BorderThickness="1">
+            <ItemsPresenter />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ListItem.Segment" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.RingSm}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Caption}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid x:Name="Root" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+              <ScaleTransform x:Name="Press" />
+            </Grid.RenderTransform>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled" />
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="SelectionStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Slow}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unselected" />
+                <VisualState x:Name="Selected">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Chip" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="SelectedUnfocused">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Chip" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border x:Name="Chip" CornerRadius="{StaticResource Radius.Sm}" Background="{StaticResource B.Surface3}" Opacity="0" />
+            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextSecondary}" />
+              </TextElement.Foreground>
+            </ContentPresenter>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <EventTrigger RoutedEvent="UIElement.PreviewMouseLeftButtonDown">
+              <BeginStoryboard Storyboard="{StaticResource Press.Down}" />
+            </EventTrigger>
+            <EventTrigger RoutedEvent="UIElement.PreviewMouseLeftButtonUp">
+              <BeginStoryboard Storyboard="{StaticResource Press.Up}" />
+            </EventTrigger>
+            <EventTrigger RoutedEvent="UIElement.MouseLeave">
+              <BeginStoryboard Storyboard="{StaticResource Press.Up}" />
+            </EventTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================ MODE CARDS =========================== -->
+  <Style x:Key="List.Cards" TargetType="ListBox" BasedOn="{StaticResource List.Plain}">
+    <Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle" />
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <UniformGrid Columns="2" />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ListItem.Card" TargetType="ListBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBoxItem">
+          <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+            <Grid.RenderTransform>
+              <ScaleTransform x:Name="Press" />
+            </Grid.RenderTransform>
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="{StaticResource C.BorderStrong}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled" />
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="SelectionStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Slow}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unselected" />
+                <VisualState x:Name="Selected">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentEdge}" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="SelectFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="SelectedUnfocused">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentEdge}" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="SelectFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Lg}" BorderThickness="1">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface1}" />
+              </Border.Background>
+              <Border.BorderBrush>
+                <SolidColorBrush x:Name="Edge" Color="{StaticResource C.Border}" />
+              </Border.BorderBrush>
+              <Grid>
+                <Border x:Name="SelectFill" CornerRadius="13" Background="{StaticResource B.Surface2}" Opacity="0" />
+                <ContentPresenter />
+              </Grid>
+            </Border>
+          </Grid>
+          <ControlTemplate.Triggers>
+            <EventTrigger RoutedEvent="UIElement.PreviewMouseLeftButtonDown">
+              <BeginStoryboard Storyboard="{StaticResource Press.Down}" />
+            </EventTrigger>
+            <EventTrigger RoutedEvent="UIElement.PreviewMouseLeftButtonUp">
+              <BeginStoryboard Storyboard="{StaticResource Press.Up}" />
+            </EventTrigger>
+            <EventTrigger RoutedEvent="UIElement.MouseLeave">
+              <BeginStoryboard Storyboard="{StaticResource Press.Up}" />
+            </EventTrigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================ DISCLOSURE =========================== -->
+  <Style x:Key="Toggle.Disclosure" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="FontWeight" Value="Medium" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid Background="Transparent">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                    <ColorAnimation Storyboard.TargetName="Ink" Storyboard.TargetProperty="Color" To="{StaticResource C.Text}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled" />
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CheckStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Slow}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unchecked" />
+                <VisualState x:Name="Checked">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Turn" Storyboard.TargetProperty="Angle" To="180" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface2Clear}" />
+              </Border.Background>
+            </Border>
+            <Grid Margin="{TemplateBinding Padding}">
+              <TextElement.Foreground>
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextSecondary}" />
+              </TextElement.Foreground>
+              <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" />
+              <ui:IconView Data="{StaticResource Icon.ChevronDown}" Size="{StaticResource Icon.Sm}" HorizontalAlignment="Right"
+                           VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <ui:IconView.RenderTransform>
+                  <RotateTransform x:Name="Turn" />
+                </ui:IconView.RenderTransform>
+              </ui:IconView>
+            </Grid>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================= COMBOBOX ============================ -->
+  <Style x:Key="ComboBox.Toggle" TargetType="ToggleButton">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Focusable" Value="False" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToggleButton">
+          <Grid x:Name="Root">
+            <VisualStateManager.VisualStateGroups>
+              <VisualStateGroup x:Name="CommonStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Normal" />
+                <VisualState x:Name="MouseOver">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface2}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Pressed">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Fill" Storyboard.TargetProperty="Color" To="{StaticResource C.Surface3}" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+                <VisualState x:Name="Disabled">
+                  <Storyboard>
+                    <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="Opacity" To="0.4" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+              <VisualStateGroup x:Name="CheckStates">
+                <VisualStateGroup.Transitions>
+                  <VisualTransition GeneratedDuration="{StaticResource Motion.Fast}" GeneratedEasingFunction="{StaticResource Ease.Out}" />
+                </VisualStateGroup.Transitions>
+                <VisualState x:Name="Unchecked" />
+                <VisualState x:Name="Checked">
+                  <Storyboard>
+                    <ColorAnimation Storyboard.TargetName="Edge" Storyboard.TargetProperty="Color" To="{StaticResource C.AccentEdge}" Duration="0" />
+                    <DoubleAnimation Storyboard.TargetName="Turn" Storyboard.TargetProperty="Angle" To="180" Duration="0" />
+                  </Storyboard>
+                </VisualState>
+              </VisualStateGroup>
+            </VisualStateManager.VisualStateGroups>
+            <Border CornerRadius="{StaticResource Radius.Md}" BorderThickness="1">
+              <Border.Background>
+                <SolidColorBrush x:Name="Fill" Color="{StaticResource C.Surface1}" />
+              </Border.Background>
+              <Border.BorderBrush>
+                <SolidColorBrush x:Name="Edge" Color="{StaticResource C.Border}" />
+              </Border.BorderBrush>
+            </Border>
+            <ui:IconView Data="{StaticResource Icon.ChevronDown}" Size="{StaticResource Icon.Sm}" Margin="0,0,12,0"
+                         HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource B.TextTertiary}"
+                         RenderTransformOrigin="0.5,0.5">
+              <ui:IconView.RenderTransform>
+                <RotateTransform x:Name="Turn" />
+              </ui:IconView.RenderTransform>
+            </ui:IconView>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="ComboBoxItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBoxItem">
+          <Border x:Name="Row" CornerRadius="{StaticResource Radius.Sm}" Background="Transparent" Padding="12,0">
+            <ContentPresenter VerticalAlignment="Center" TextElement.Foreground="{StaticResource B.TextSecondary}" x:Name="Text" />
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{StaticResource B.Surface3}" />
+              <Setter TargetName="Text" Property="TextElement.Foreground" Value="{StaticResource B.Text}" />
+            </Trigger>
+            <Trigger Property="IsSelected" Value="True">
+              <Setter TargetName="Text" Property="TextElement.Foreground" Value="{StaticResource B.Text}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style x:Key="ComboBox.Plain" TargetType="ComboBox">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="{StaticResource Control.HeightSm}" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="FocusVisualStyle" Value="{StaticResource Focus.Ring}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ComboBox">
+          <Grid>
+            <ToggleButton Style="{StaticResource ComboBox.Toggle}"
+                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}" />
+            <ContentPresenter Margin="16,0,40,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                              Content="{TemplateBinding SelectionBoxItem}"
+                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                              TextElement.Foreground="{StaticResource B.Text}" />
+            <Popup x:Name="PART_Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="4"
+                   AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
+              <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
+                      Background="{StaticResource B.Surface2}" BorderBrush="{StaticResource B.BorderStrong}" BorderThickness="1"
+                      CornerRadius="{StaticResource Radius.Md}" Padding="4">
+                <ScrollViewer MaxHeight="240">
+                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                </ScrollViewer>
+              </Border>
+            </Popup>
+          </Grid>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <!-- ============================ TRAY MENU ============================ -->
+  <Style TargetType="ContextMenu">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="FontFamily" Value="{StaticResource Font.Sans}" />
+    <Setter Property="FontSize" Value="{StaticResource Type.Body}" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ContextMenu">
+          <Border MinWidth="200" Background="{StaticResource B.Surface2}" BorderBrush="{StaticResource B.BorderStrong}"
+                  BorderThickness="1" CornerRadius="{StaticResource Radius.Md}" Padding="4">
+            <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="MenuItem">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Height" Value="36" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="MenuItem">
+          <Border x:Name="Row" CornerRadius="{StaticResource Radius.Sm}" Background="Transparent" Padding="12,0">
+            <Grid>
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="24" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <ui:IconView x:Name="Tick" Data="{StaticResource Icon.Check}" Size="{StaticResource Icon.Sm}"
+                           Foreground="{StaticResource B.Accent}" VerticalAlignment="Center" Visibility="Hidden" />
+              <ContentPresenter x:Name="Text" Grid.Column="1" ContentSource="Header" VerticalAlignment="Center"
+                                RecognizesAccessKey="True" TextElement.Foreground="{StaticResource B.TextSecondary}" />
+              <TextBlock Grid.Column="2" Text="{TemplateBinding InputGestureText}" Margin="16,0,0,0"
+                         Style="{StaticResource Text.Caption}" VerticalAlignment="Center" />
+              <Popup x:Name="PART_Popup" Grid.Column="0" Placement="Right" HorizontalOffset="8" AllowsTransparency="True"
+                     IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Focusable="False">
+                <Border MinWidth="160" Background="{StaticResource B.Surface2}" BorderBrush="{StaticResource B.BorderStrong}"
+                        BorderThickness="1" CornerRadius="{StaticResource Radius.Md}" Padding="4">
+                  <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Cycle" />
+                </Border>
+              </Popup>
+              <ui:IconView x:Name="Arrow" Grid.Column="2" Data="{StaticResource Icon.ChevronRight}" Size="{StaticResource Icon.Sm}"
+                           Foreground="{StaticResource B.TextTertiary}" VerticalAlignment="Center" Visibility="Collapsed" />
+            </Grid>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsHighlighted" Value="True">
+              <Setter TargetName="Row" Property="Background" Value="{StaticResource B.Surface3}" />
+              <Setter TargetName="Text" Property="TextElement.Foreground" Value="{StaticResource B.Text}" />
+            </Trigger>
+            <Trigger Property="IsChecked" Value="True">
+              <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+              <Setter TargetName="Text" Property="TextElement.Foreground" Value="{StaticResource B.Text}" />
+            </Trigger>
+            <Trigger Property="Role" Value="SubmenuHeader">
+              <Setter TargetName="Arrow" Property="Visibility" Value="Visible" />
+            </Trigger>
+            <Trigger Property="IsEnabled" Value="False">
+              <Setter TargetName="Text" Property="TextElement.Foreground" Value="{StaticResource B.TextDisabled}" />
+            </Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+  <Style TargetType="Separator">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="Separator">
+          <Border Height="1" Margin="8,4" Background="{StaticResource B.Border}" />
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+  <!-- Menus ask for their separator style by this key, not the implicit one -->
+  <Style x:Key="{x:Static MenuItem.SeparatorStyleKey}" TargetType="Separator" BasedOn="{StaticResource {x:Type Separator}}" />
+
+  <!-- ============================= TOOLTIP ============================= -->
+  <Style TargetType="ToolTip">
+    <Setter Property="OverridesDefaultStyle" Value="True" />
+    <Setter Property="HasDropShadow" Value="False" />
+    <Setter Property="Placement" Value="Bottom" />
+    <Setter Property="VerticalOffset" Value="4" />
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ToolTip">
+          <Border Background="{StaticResource B.Surface3}" BorderBrush="{StaticResource B.BorderStrong}" BorderThickness="1"
+                  CornerRadius="{StaticResource Radius.Sm}" Padding="{StaticResource Pad.Tooltip}" MaxWidth="{StaticResource Text.MaxWidth}">
+            <Border.Resources>
+              <Style TargetType="TextBlock">
+                <Setter Property="TextWrapping" Value="Wrap" />
+              </Style>
+            </Border.Resources>
+            <ContentPresenter TextElement.FontFamily="{StaticResource Font.Sans}"
+                              TextElement.FontSize="{StaticResource Type.Caption}"
+                              TextElement.FontWeight="Medium"
+                              TextElement.Foreground="{StaticResource B.Text}" />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
+</ResourceDictionary>

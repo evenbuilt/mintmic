@@ -1,0 +1,45 @@
+[package]
+name = "mintmic-engine"
+version = "1.0.0"
+edition = "2021"
+description = "MintMic's sound engine: takes the real mic, runs the voice stages, and feeds the virtual mic"
+publish = false
+
+[lib]
+name = "engine"
+path = "src/lib.rs"
+
+[[bin]]
+name = "mintmic-engine"
+path = "src/main.rs"
+
+[dependencies]
+mintmic-voice = { path = "../mintmic-voice" }
+# RNNoise, ported to Rust (BSD-3-Clause). Only the library, none of its command line parts.
+nnnoiseless = { version = "=0.5.2", default-features = false }
+
+[dependencies.windows]
+version = "0.62.2"
+features = [
+    "Win32_Foundation",
+    "Win32_Media_Audio",
+    "Win32_Media_KernelStreaming",
+    "Win32_Media_Multimedia",
+    "Win32_Security",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Variant",
+    "Win32_System_Performance",
+    "Win32_System_Threading",
+]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+# A crash ends the engine. The app notices, starts it again and says so.
+panic = "abort"
+strip = true
+
+[profile.dev]
+opt-level = 2

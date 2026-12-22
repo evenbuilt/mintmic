@@ -1,0 +1,55 @@
+<views:ScreenBase x:Class="MintMic.Views.TuneView"
+                  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                  xmlns:ui="clr-namespace:MintMic.UI"
+                  xmlns:views="clr-namespace:MintMic.Views">
+  <Grid>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+      <RowDefinition Height="Auto" />
+    </Grid.RowDefinitions>
+
+    <Border x:Name="RingSpace" Height="{StaticResource Ring.MiniSpace}" />
+
+    <StackPanel x:Name="Header" Grid.Row="1" Margin="{StaticResource Pad.Screen}" Opacity="0">
+      <StackPanel.RenderTransform>
+        <TranslateTransform x:Name="HeaderShift" />
+      </StackPanel.RenderTransform>
+      <TextBlock x:Name="TitleText" Style="{StaticResource Text.Title}" TextAlignment="Center" TextWrapping="Wrap" />
+      <TextBlock x:Name="BodyText" Style="{StaticResource Text.Body}" TextAlignment="Center" TextWrapping="Wrap"
+                 HorizontalAlignment="Center" MaxWidth="{StaticResource Text.MaxWidth}" Margin="0,8,0,0" />
+    </StackPanel>
+
+    <StackPanel x:Name="Result" Grid.Row="2" Margin="32,24,32,0">
+      <Border Style="{StaticResource Panel.Card}" Padding="16,16,16,12">
+        <ui:EqCurveView x:Name="Curve" Height="96" Morph="0" />
+      </Border>
+      <ItemsControl x:Name="Findings" Margin="4,16,4,0" Focusable="False">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate DataType="{x:Type views:FindingRow}">
+            <Grid Height="26" Opacity="0">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+              </Grid.ColumnDefinitions>
+              <ui:IconView Data="{Binding Icon}" Foreground="{Binding Tint}" Size="{StaticResource Icon.Sm}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Text="{Binding Text}" Margin="12,0,0,0" Style="{StaticResource Text.Body}"
+                         Foreground="{Binding Ink}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </Grid>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+
+    <StackPanel Grid.Row="3" Margin="32,0,32,24">
+      <Button x:Name="Primary" Style="{StaticResource Button.Primary}" IsDefault="True" Click="OnPrimary" />
+      <Grid Height="{StaticResource Control.HeightSm}" Margin="0,8,0,0">
+        <Button x:Name="Secondary" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Center" Click="OnSecondary" />
+        <TextBlock x:Name="Footnote" Style="{StaticResource Text.Caption}" FontWeight="Regular"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed" />
+      </Grid>
+    </StackPanel>
+  </Grid>
+</views:ScreenBase>

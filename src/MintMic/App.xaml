@@ -1,0 +1,8 @@
+<Application x:Class="MintMic.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- Themes.Use fills this in at startup, in the theme that was picked -->
+  <Application.Resources>
+    <ResourceDictionary />
+  </Application.Resources>
+</Application>
