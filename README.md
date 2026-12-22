@@ -83,7 +83,7 @@ The built Rust parts are in the repository, so you only need [Rust](https://rust
 | `tests` | Tests for the measuring, the sound, profiles and settings |
 | `installer` | The installer |
 
-The Community tab, where people share profiles, isn't in this repository, and neither is its server. Everything else works the same.
+The download on mintmic.com is built from this source plus one part that isn't in this repository: the Community tab, where people share profiles. Its server isn't here either. What you build yourself does everything else the same.
 
 ## Help out
 

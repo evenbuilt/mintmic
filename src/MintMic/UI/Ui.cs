@@ -39,7 +39,10 @@ public static class Ui
 
     static void PassInk(ContentPresenter p)
     {
-        if (p.Content is not FrameworkElement content || content.ReadLocalValue(TextElement.ForegroundProperty) != DependencyProperty.UnsetValue) return;
+        if (p.Content is not FrameworkElement content) return;
+        // After a theme change the button has a new inside. Content still following the old one would turn black.
+        bool stale = BindingOperations.GetBinding(content, TextElement.ForegroundProperty)?.Source is ContentPresenter old && old != p;
+        if (!stale && content.ReadLocalValue(TextElement.ForegroundProperty) != DependencyProperty.UnsetValue) return;
         content.SetBinding(TextElement.ForegroundProperty, new Binding { Source = p, Path = new PropertyPath(TextElement.ForegroundProperty) });
     }
 }

@@ -372,7 +372,7 @@
             </Border>
             <ContentPresenter ui:Ui.PassInk="True" HorizontalAlignment="Center" VerticalAlignment="Center">
               <TextElement.Foreground>
-                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextTertiary}" />
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextSecondary}" />
               </TextElement.Foreground>
             </ContentPresenter>
           </Grid>
@@ -414,7 +414,7 @@
             </Border>
             <ContentPresenter ui:Ui.PassInk="True" HorizontalAlignment="Center" VerticalAlignment="Center">
               <TextElement.Foreground>
-                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextTertiary}" />
+                <SolidColorBrush x:Name="Ink" Color="{StaticResource C.TextSecondary}" />
               </TextElement.Foreground>
             </ContentPresenter>
           </Grid>

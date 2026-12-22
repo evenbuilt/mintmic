@@ -30,15 +30,15 @@
                    FontWeight="SemiBold" Foreground="{DynamicResource B.TextSecondary}" VerticalAlignment="Center" />
       </StackPanel>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,4,0">
-        <Button Style="{DynamicResource Button.Chrome}" WindowChrome.IsHitTestVisibleInChrome="True"
+        <Button Style="{DynamicResource Button.Chrome}" Focusable="False" WindowChrome.IsHitTestVisibleInChrome="True"
                 ToolTip="Minimize" AutomationProperties.Name="Minimize" Click="OnMinimize">
           <ui:IconView Data="{StaticResource Icon.Minimize}" Size="{StaticResource Icon.Sm}" />
         </Button>
-        <Button x:Name="MaximizeButton" Style="{DynamicResource Button.Chrome}" WindowChrome.IsHitTestVisibleInChrome="True"
+        <Button x:Name="MaximizeButton" Style="{DynamicResource Button.Chrome}" Focusable="False" WindowChrome.IsHitTestVisibleInChrome="True"
                 ToolTip="Maximize" AutomationProperties.Name="Maximize" Click="OnMaximize">
           <ui:IconView x:Name="MaximizeGlyph" Data="{StaticResource Icon.Maximize}" Size="{StaticResource Icon.Sm}" />
         </Button>
-        <Button Style="{DynamicResource Button.ChromeClose}" WindowChrome.IsHitTestVisibleInChrome="True"
+        <Button Style="{DynamicResource Button.ChromeClose}" Focusable="False" WindowChrome.IsHitTestVisibleInChrome="True"
                 ToolTip="Close" AutomationProperties.Name="Close" Click="OnClose">
           <ui:IconView Data="{StaticResource Icon.Close}" Size="{StaticResource Icon.Sm}" />
         </Button>

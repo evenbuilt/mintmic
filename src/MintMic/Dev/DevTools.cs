@@ -111,6 +111,14 @@ internal static class DevTools
         if (Environment.GetEnvironmentVariable("MINTMIC_WINDOW")?.Split('x') is [var ww, var wh])
             (window.Width, window.Height) = (double.Parse(ww), double.Parse(wh));
         window.Show();
+        // MINTMIC_SWITCH=1 goes to the other theme and back first, the way someone does it in Settings.
+        if (Environment.GetEnvironmentVariable("MINTMIC_SWITCH") == "1")
+            foreach (var other in new[] { theme == Theme.Dark ? Theme.Light : Theme.Dark, theme })
+            {
+                Flush(window);
+                Themes.Use(other);
+                window.Restyle();
+            }
         var mics = MicCatalog.GetActive();
         if (mics.Count == 0)
             mics.Add(new MicInfo("demo-1", "Studio Mic", "Microphone (Studio Mic)", MicKind.Mic, "USB", 48000, 1, true, false));
