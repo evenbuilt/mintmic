@@ -43,6 +43,7 @@ public sealed class EngineProcess : IDisposable
     Process? _process;
     string? _open;
     string _sound = EngineSound.Off;
+    bool _studio;
     int _crashes;
     long _startedAt;
     bool _disposed;
@@ -64,6 +65,15 @@ public sealed class EngineProcess : IDisposable
         using var s = PluginFiles.Resource(Resource);
         return Convert.ToHexString(SHA256.HashData(s));
     });
+
+    /// <summary>
+    /// The engine with the bigger noise removal. The installer puts it next to MintMic for those who asked for it; it's
+    /// too big to carry along for everyone.
+    /// </summary>
+    public static string StudioPath { get; } = Path.Combine(AppContext.BaseDirectory, "mintmic-engine-studio.exe");
+
+    /// <summary>Whether studio noise removal is on this PC.</summary>
+    public static bool HasStudio => File.Exists(StudioPath);
 
     /// <summary>Puts the program in place, checked against the copy inside MintMic, and returns its path.</summary>
     /// <exception cref="ApoWriteException">The folder can't be written.</exception>
@@ -94,7 +104,7 @@ public sealed class EngineProcess : IDisposable
 
     /// <summary>Takes this mic into that virtual mic with this sound, starting the engine if needed.</summary>
     /// <exception cref="ApoWriteException">The engine can't be put in place or started.</exception>
-    public void Run(string micId, string playId, string sound)
+    public void Run(string micId, string playId, string sound, bool studio = false)
     {
         lock (_gate)
         {
@@ -102,6 +112,9 @@ public sealed class EngineProcess : IDisposable
             string open = $"open {micId}\t{playId}";
             bool sameSound = _sound == sound, sameDevices = _open == open;
             (_open, _sound) = (open, sound);
+            // Another program does it from here on. The voice is gone for a moment.
+            if (_studio != studio) End();
+            _studio = studio;
             if (_process is null)
             {
                 Start();
@@ -136,7 +149,7 @@ public sealed class EngineProcess : IDisposable
 
     void Start()
     {
-        var path = Install(_dir);
+        var path = _studio && HasStudio ? StudioPath : Install(_dir);
         try
         {
             var p = new Process
@@ -276,9 +289,9 @@ public sealed class EngineProcess : IDisposable
     // ---------------------------------------------------------------- without a mic
 
     /// <summary>Runs a recording through a sound the way the mic would go through it. Both at 48 kHz.</summary>
-    public static float[] Render(string dir, float[] clip, string sound)
+    public static float[] Render(string dir, float[] clip, string sound, bool studio = false)
     {
-        var exe = Install(dir);
+        var exe = studio && HasStudio ? StudioPath : Install(dir);
         // Through pipes, so the recording never touches the disk. The engine reads all of it before it answers.
         var start = new ProcessStartInfo(exe) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true, RedirectStandardOutput = true };
         foreach (var a in sound.Split(' ').Prepend("--process")) start.ArgumentList.Add(a);

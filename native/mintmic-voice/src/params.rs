@@ -1,9 +1,13 @@
 //! Settings, as sent by the app. Every value is checked and clamped here, whatever the sender did.
 
-/// Four bytes of name and version, then fifteen little-endian f32 values.
+/// Four bytes of name and version, then twenty-five little-endian f32 values.
 pub const CHUNK_LEN: usize = 4 + COUNT * 4;
-const MAGIC: &[u8; 4] = b"MMV1";
-const COUNT: usize = 15;
+const MAGIC: &[u8; 4] = b"MMV2";
+const COUNT: usize = 25;
+
+/// What kind of voice the finish works on.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Style { Speech = 0, Singing = 1, Rap = 2 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Params {
@@ -23,6 +27,20 @@ pub struct Params {
     pub volume_db: f32,
     pub limit_on: bool,
     pub limit_ceiling_db: f32,
+    pub echo_on: bool,
+    /// 0 to 1: how far a room's tail may be pulled down.
+    pub echo_amount: f32,
+    pub finish_on: bool,
+    /// 0 is natural, 1 is broadcast.
+    pub finish_amount: f32,
+    /// How loud a level voice is, as RMS.
+    pub finish_target_db: f32,
+    pub finish_style: Style,
+    /// Vocal effects, 0 to 1. At 0 they're off.
+    pub reverb: f32,
+    pub delay: f32,
+    pub delay_ms: f32,
+    pub double: f32,
 }
 
 impl Default for Params {
@@ -44,6 +62,16 @@ impl Default for Params {
             volume_db: 0.0,
             limit_on: false,
             limit_ceiling_db: -1.0,
+            echo_on: false,
+            echo_amount: 0.5,
+            finish_on: false,
+            finish_amount: 0.5,
+            finish_target_db: -20.0,
+            finish_style: Style::Speech,
+            reverb: 0.0,
+            delay: 0.0,
+            delay_ms: 300.0,
+            double: 0.0,
         }
     }
 }
@@ -77,6 +105,16 @@ impl Params {
             volume_db: within(v[12], -40.0, 24.0, d.volume_db),
             limit_on: on(v[13]),
             limit_ceiling_db: within(v[14], -24.0, 0.0, d.limit_ceiling_db),
+            echo_on: on(v[15]),
+            echo_amount: within(v[16], 0.0, 1.0, d.echo_amount),
+            finish_on: on(v[17]),
+            finish_amount: within(v[18], 0.0, 1.0, d.finish_amount),
+            finish_target_db: within(v[19], -40.0, -6.0, d.finish_target_db),
+            finish_style: if v[20] == 1.0 { Style::Singing } else if v[20] == 2.0 { Style::Rap } else { Style::Speech },
+            reverb: within(v[21], 0.0, 1.0, 0.0),
+            delay: within(v[22], 0.0, 1.0, 0.0),
+            delay_ms: within(v[23], 40.0, crate::studio::MAX_DELAY_MS, d.delay_ms),
+            double: within(v[24], 0.0, 1.0, 0.0),
         })
     }
 
@@ -89,6 +127,9 @@ impl Params {
             self.comp_release_ms, self.comp_makeup_db,
             self.volume_db,
             f(self.limit_on), self.limit_ceiling_db,
+            f(self.echo_on), self.echo_amount,
+            f(self.finish_on), self.finish_amount, self.finish_target_db, self.finish_style as u8 as f32,
+            self.reverb, self.delay, self.delay_ms, self.double,
         ];
         let mut out = [0u8; CHUNK_LEN];
         out[..4].copy_from_slice(MAGIC);

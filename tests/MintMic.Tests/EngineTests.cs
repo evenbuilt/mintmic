@@ -82,16 +82,49 @@ public sealed class EngineTests : IDisposable
     [Theory]
     [InlineData(Mode.Gaming)]
     [InlineData(Mode.Podcast)]
+    [InlineData(Mode.Singing)]
+    [InlineData(Mode.Rap)]
     public void Every_tuning_is_a_sound_the_engine_accepts_and_stays_below_full_scale(Mode mode)
     {
         var core = Core(new FakeDriver());
         var mic = Tuned(core);
         mic.Mode = mode;
         var clip = Mix(Voice(4, -20), Fan(4, -50));
-        var heard = EngineProcess.Render(Dir, clip, EngineSound.For(mic.Chain(NoMic)!));
-        Assert.Equal(clip.Length, heard.Length);
-        Assert.All(heard, v => Assert.True(float.IsFinite(v) && Math.Abs(v) < 1));
-        Assert.Contains(heard, v => Math.Abs(v) > 0.02);
+        foreach (var chain in new[] { mic.Chain(NoMic)!, mic.Chain(NoMic, VoiceEngine.Here(Extras.Full))! })
+        {
+            var heard = EngineProcess.Render(Dir, clip, EngineSound.For(chain), chain.Studio);
+            Assert.Equal(clip.Length, heard.Length);
+            Assert.All(heard, v => Assert.True(float.IsFinite(v) && Math.Abs(v) < 1));
+            Assert.Contains(heard, v => Math.Abs(v) > 0.02);
+        }
+    }
+
+    /// <summary>The point of the finish: leaning in and out no longer matters, and it isn't simply louder.</summary>
+    [Fact]
+    public void The_finish_brings_near_and_far_together()
+    {
+        var core = Core(new FakeDriver());
+        var mic = Tuned(core);
+        mic.Mode = Mode.Podcast;
+        double level = SoundTests.Room.SpeechDb;
+        // Said close, then with the head turned away.
+        var clip = Voice(16, level);
+        for (int i = clip.Length / 2; i < clip.Length; i++) clip[i] *= 0.4f;
+        (double Near, double Far) Hear(Sound s)
+        {
+            var y = EngineProcess.Render(Dir, clip, EngineSound.For(MicChain.For(NoMic, "Mic", s with { Noise = s.Noise with { On = false } }, Mode.Podcast, true)));
+            double Loud(int from, int to) => Player.Loudness(y[from..to], Fs);
+            return (Loud(3 * Fs, 8 * Fs), Loud(11 * Fs, 16 * Fs));
+        }
+        var tuned = Sound.FromTuning(SoundTests.Room, Mode.Podcast);
+        var (plainNear, plainFar) = Hear(tuned.WithFinish(0));
+        var (near, far) = Hear(tuned);
+        Assert.InRange(plainNear - plainFar, 6, 10);
+        // How far it reaches depends on the slider, so a natural sound keeps some of the difference.
+        Assert.InRange(near - far, -2, (plainNear - plainFar) / 2);
+        var (fullNear, fullFar) = Hear(tuned.WithFinish(100));
+        Assert.InRange(fullNear - fullFar, -2, near - far - 0.5);
+        Assert.InRange(near - plainNear, -3, 3);
     }
 
     [Fact]

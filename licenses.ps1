@@ -12,6 +12,7 @@ $parts = @(
     @('.NET for Windows (Microsoft .NET Library license, source under MIT) https://github.com/dotnet/runtime', "$dotnet\LICENSE.txt"),
     @('WPF (MIT) https://github.com/dotnet/wpf', "$root\installer\licenses\wpf.txt"),
     @('RNNoise plugin 1.22 by werman (GNU GPL 3.0) https://github.com/werman/noise-suppression-for-voice', "$root\src\MintMic\Assets\Plugins\RNNOISE-LICENSE.txt"),
+    @('Studio noise removal: DeepFilterNet 3 and what it is built with', "$root\src\MintMic\Assets\Studio\LICENSES.txt"),
     @('What .NET itself contains', "$dotnet\ThirdPartyNotices.txt")
 )
 $text = "The licenses of everything inside MintMic.`n`n" + (Read-Text "$root\src\MintMic\Assets\Engine\LICENSES.txt").TrimEnd() + "`n"

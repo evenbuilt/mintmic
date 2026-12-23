@@ -79,7 +79,7 @@ public partial class MainWindow : Window
     void Fit(FrameworkElement screen)
     {
         var page = (screen as IPage)?.Page;
-        Stage.MaxWidth = page is null ? Motion.Token("Step.Width") : double.PositiveInfinity;
+        Stage.MaxWidth = page is null ? Motion.Token(screen is Views.ScreenBase { IsWide: true } ? "Step.WideWidth" : "Step.Width") : double.PositiveInfinity;
         Stage.MaxHeight = page is null ? Motion.Token("Step.Height") : double.PositiveInfinity;
         ScaleSteps();
         RingRig.Visibility = page is null ? Visibility.Visible : Visibility.Collapsed;

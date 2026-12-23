@@ -40,7 +40,7 @@ public sealed class DiagnosticsSession : IDisposable
         _settings = settings;
         _sync = sync;
         _mic = mic;
-        Stages = ChainStage.For(mic.Id, settings.Mics[mic.Id]);
+        Stages = ChainStage.For(mic.Id, settings.Mics[mic.Id], VoiceEngine.Here(settings.Extras));
         _live = new DiagCapture(heardAt ?? mic.Id, raw: false);
         try { _raw = new DiagCapture(mic.Id, raw: heardAt is null); } // the engine leaves the mic itself untouched
         catch { /* Not every driver has a raw mode. The comparison with "App off" still works. */ }

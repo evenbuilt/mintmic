@@ -19,14 +19,16 @@ MintMic is a free mic tuner for Windows. It listens to you for a few seconds, se
 
 This is the app and its sound engine: everything that touches your voice.
 
-![The MintMic dashboard: input and output meters, before and after, mode, and four sliders](.github/dashboard.png)
+![The MintMic dashboard: input and output meters, before and after, mode, and sliders](.github/dashboard.png)
 
 ## What it does
 
 - **Auto-Tune.** Four seconds of quiet and one spoken line. MintMic measures your room and your voice, then sets the low cut, equalizer, level, noise removal and limiter. It tunes the mic, never your pitch.
 - **Honest before and after.** Both takes play at the same loudness, because louder always sounds better.
 - **Four modes.** Gaming, Streaming, YouTube and Podcast. Each mic keeps its own tuning for each.
-- **Every stage, if you want it.** Low cut, hum removal, noise removal, noise gate, an equalizer with up to 10 points you can drag, de-esser, compressor and limiter.
+- **Studio finish.** One slider from natural to broadcast: one steady level, no mud, no sharp edges.
+- **Extras, only if you want them.** Mic coach, echo reduction, studio noise removal, and Singing and Rap modes with reverb, delay and doubling. The installer asks.
+- **Every stage, if you want it.** Low cut, hum removal, noise removal, noise gate, an equalizer with up to 10 points you can drag, de-esser, studio finish, compressor and limiter.
 - **Profiles.** With shortcuts, automatic switching when a game opens, and `.mintmic` files to share.
 - **Quiet in the background.** Close the window and it stays by the clock. `Ctrl + Alt + M` mutes you everywhere at once.
 
@@ -37,7 +39,7 @@ flowchart LR
   mic([Your mic]) --> engine
   subgraph engine [mintmic-engine, Rust]
     direction LR
-    cut[Low cut<br>Hum removal] --> noise[Noise removal<br>RNNoise] --> gate[Noise gate] --> eq[Equalizer] --> dyn[De-esser<br>Compressor] --> lim[Volume<br>Limiter]
+    cut[Low cut<br>Hum removal] --> noise[Noise removal<br>RNNoise] --> gate[Noise gate] --> eq[Equalizer] --> dyn[De-esser<br>Studio finish<br>Compressor] --> lim[Volume<br>Limiter]
   end
   engine --> cable([CABLE Output])
   cable --> apps([Discord, OBS, games])
@@ -79,7 +81,7 @@ The built Rust parts are in the repository, so you only need [Rust](https://rust
 |---|---|
 | `src/MintMic` | The app: tuning, profiles, settings, the window |
 | `native/mintmic-engine` | The sound engine between your mic and the virtual mic |
-| `native/mintmic-voice` | Noise gate, de-esser, compressor, volume, limiter |
+| `native/mintmic-voice` | Echo reduction, noise gate, de-esser, studio finish, compressor, effects, volume, limiter |
 | `tests` | Tests for the measuring, the sound, profiles and settings |
 | `installer` | The installer |
 
@@ -95,6 +97,6 @@ MintMic is free. If it helps you, you can [buy us a coffee](https://buymeacoffee
 
 The code is under the [GNU GPL 3.0](LICENSE). The MintMic name and logo aren't part of that: please give your own version its own name.
 
-MintMic stands on the work of others: [RNNoise](https://github.com/xiph/rnnoise) through [nnnoiseless](https://github.com/jneem/nnnoiseless), [noise-suppression-for-voice](https://github.com/werman/noise-suppression-for-voice), [NAudio](https://github.com/naudio/NAudio), [Inter](https://rsms.me/inter/) and [Lucide](https://lucide.dev). Every license is in [LICENSES.txt](LICENSES.txt).
+MintMic stands on the work of others: [RNNoise](https://github.com/xiph/rnnoise) through [nnnoiseless](https://github.com/jneem/nnnoiseless), [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet), [noise-suppression-for-voice](https://github.com/werman/noise-suppression-for-voice), [NAudio](https://github.com/naudio/NAudio), [Inter](https://rsms.me/inter/) and [Lucide](https://lucide.dev). Every license is in [LICENSES.txt](LICENSES.txt).
 
 <p align="center"><sub>Made by <a href="https://evenbuilt.com">Evenbuilt</a></sub></p>

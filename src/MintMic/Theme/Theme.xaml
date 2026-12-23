@@ -71,6 +71,7 @@
   <sys:Double x:Key="Window.MinHeight">640</sys:Double>
   <!-- Set-up steps stay one narrow column, whatever the window's size -->
   <sys:Double x:Key="Step.Width">440</sys:Double>
+  <sys:Double x:Key="Step.WideWidth">784</sys:Double>
   <sys:Double x:Key="Step.Height">640</sys:Double>
   <sys:Double x:Key="Sidebar.Width">96</sys:Double>
   <sys:Double x:Key="Page.Narrow">720</sys:Double>

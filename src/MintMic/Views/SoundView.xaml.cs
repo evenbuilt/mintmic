@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using MintMic.Analysis;
 using MintMic.Audio;
 using MintMic.Core;
+using MintMic.Engine;
 using MintMic.UI;
 using Page = MintMic.UI.Page;
 
@@ -14,7 +15,8 @@ namespace MintMic.Views;
 public sealed class StageRow(StageKind kind, string name, string text, string tip) : INotifyPropertyChanged
 {
     public StageKind Kind => kind;
-    public string Number => ((int)kind + 1).ToString();
+    /// <summary>Its place among the ones shown.</summary>
+    public string Number { get; set; } = "";
     public string Name => name;
     /// <summary>What it does, in full.</summary>
     public string Text => text;
@@ -40,14 +42,20 @@ public sealed class StageRow(StageKind kind, string name, string text, string ti
             "Takes out the buzz from power lines"),
         new(StageKind.Noise, "Noise removal", "Learns what is voice and what isn't, and keeps the voice. Fans, keyboards and room noise go away. Stronger can make a quiet voice sound a little processed.",
             "Keeps your voice, removes fans and keyboards"),
+        new(StageKind.Echo, "Echo reduction", "Pulls down what your room sends back after each word. Your words themselves stay as they are. It can't undo a very empty room; coming closer to the mic does more.",
+            "Takes out some of the room"),
         new(StageKind.Gate, "Noise gate", "Turns your mic down whenever you stop talking, so small sounds between sentences stay out.",
             "Turns the mic down while you're not talking"),
         new(StageKind.Eq, "Equalizer", "Drag a point up for more of that tone, down for less. Double-click to add or remove a point, and scroll on one to make it wider or narrower.",
             "Shapes the tone of your voice"),
         new(StageKind.DeEsser, "De-esser", "Softens sharp S and SH sounds, and only those moments. The rest of your voice isn't touched.",
             "Softens sharp S sounds"),
+        new(StageKind.Finish, "Studio finish", "Does what a sound engineer does last. It keeps you at one level as you lean in and out, takes out mud and harshness only in the moments they show up, and adds a little colour.",
+            "One steady, polished level"),
         new(StageKind.Compressor, "Compressor", "Brings loud and quiet words closer together, so you're easy to follow without anyone touching the volume.",
             "Evens out loud and quiet words"),
+        new(StageKind.Effects, "Effects", "Reverb, delay and doubling for vocals. Your own voice always stays in front, these are added behind it.",
+            "Reverb, delay and doubling"),
         new(StageKind.Limiter, "Limiter", "Catches sudden shouts and laughs before they distort. It always comes last, and does nothing until something is too loud.",
             "Stops shouts from distorting. Always last"),
     };
@@ -63,7 +71,7 @@ public partial class SoundView : LivePage
     internal const string HeadphonesTitle = "Put your headphones on first";
     internal const string HeadphonesText = "You'll hear your own mic, a moment late. Through speakers, the mic would pick itself up and howl loudly.";
 
-    readonly List<StageRow> _stages = StageRow.All();
+    List<StageRow> _stages = new();
     float[] _before = Array.Empty<float>(), _after = Array.Empty<float>();
     int _beforeRate, _afterRate;
     Player? _player;
@@ -73,13 +81,18 @@ public partial class SoundView : LivePage
     {
         Syncing = true;
         InitializeComponent();
-        Wire(Warmth, Clarity, Noise, Volume);
-        Stages.ItemsSource = _stages;
-        Stages.SelectedIndex = (int)StageKind.Eq;
+        Wire(Finish, Warmth, Clarity, Noise, Volume);
+        ListStages(StageKind.Eq);
 
         HighPassHz.Moved += v => Desk.Edit(s => s with { HighPass = s.HighPass with { Hz = v } }, "high-pass");
         NoiseStrength.Format = v => NoiseName((NoiseLevel)(int)v);
         NoiseStrength.Moved += v => Desk.Edit(s => s with { Noise = s.Noise with { Strength = (NoiseLevel)(int)Math.Round(v) } }, "strength");
+        EchoAmount.Moved += v => Desk.Edit(s => s with { Echo = s.Echo with { Amount = v } }, "echo");
+        FinishAmount.Moved += v => Desk.Edit(s => s with { Finish = s.Finish with { Amount = v } }, "finish-amount");
+        FxReverb.Moved += v => Desk.Edit(s => s with { Effects = s.Effects with { Reverb = v } }, "fx-reverb");
+        FxDelay.Moved += v => Desk.Edit(s => s with { Effects = s.Effects with { Delay = v } }, "fx-delay");
+        FxDelayMs.Moved += v => Desk.Edit(s => s with { Effects = s.Effects with { DelayMs = v } }, "fx-time");
+        FxDouble.Moved += v => Desk.Edit(s => s with { Effects = s.Effects with { Double = v } }, "fx-double");
         GateThreshold.Moved += v => Desk.Edit(s => s with { Gate = s.Gate with { ThresholdDb = v } }, "gate-threshold");
         GateRelease.Moved += v => Desk.Edit(s => s with { Gate = s.Gate with { ReleaseMs = v } }, "gate-release");
         DeEsserAmount.Moved += v => Desk.Edit(s => s with { DeEsser = s.DeEsser with { Amount = v } }, "s-amount");
@@ -104,7 +117,18 @@ public partial class SoundView : LivePage
 
     public override Page Page => Page.Sound;
 
-    StageRow Stage => (StageRow?)Stages.SelectedItem ?? _stages[(int)StageKind.Eq];
+    StageRow Stage => (StageRow?)Stages.SelectedItem ?? _stages.First(r => r.Kind == StageKind.Eq);
+
+    /// <summary>The stages this PC has and this sound uses. Only made again when that changed, which a profile can do.</summary>
+    void ListStages(StageKind select)
+    {
+        var rows = StageRow.All().Where(r => Flow.Settings.Extras.Shows(r.Kind, Desk.Sound)).ToList();
+        if (_stages.Select(r => r.Kind).SequenceEqual(rows.Select(r => r.Kind))) return;
+        for (int i = 0; i < rows.Count; i++) rows[i].Number = (i + 1).ToString();
+        _stages = rows;
+        Stages.ItemsSource = rows;
+        Stages.SelectedItem = rows.FirstOrDefault(r => r.Kind == select) ?? rows.First(r => r.Kind == StageKind.Eq);
+    }
 
     public override void OnShown()
     {
@@ -164,7 +188,10 @@ public partial class SoundView : LivePage
         UndoButton.IsEnabled = Desk.CanUndo;
         RedoButton.IsEnabled = Desk.CanRedo;
 
-        Fill(Warmth, Clarity, Noise, Volume);
+        var shown = Stage.Kind;
+        ListStages(shown);
+        if (Stage.Kind != shown) ShowStage();
+        Fill(Finish, Warmth, Clarity, Noise, Volume);
         Curve.SetBands(s.AllBands, fs);
 
         foreach (var row in _stages) row.Set(row.Kind == StageKind.Noise ? s.Noise.On && Mic.NoiseAvailable : s.IsOn(row.Kind), Summary(row.Kind, s));
@@ -175,8 +202,19 @@ public partial class SoundView : LivePage
         NoiseStrength.Set((int)s.Noise.Strength);
         NoiseStrength.IsEnabled = Mic.NoiseAvailable;
         NoiseNote.Text = Mic.NoiseAvailable
-            ? "It adds 30 ms or more of delay, most of all in YouTube and Podcast mode. In games you won't notice it."
+            ? Mic.Chain("", VoiceEngine.Here(Flow.Settings.Extras)) is { Studio: true } && Flow.Core.Engine is not null
+                ? "Studio noise removal is on. It gets more noise out, softens the very top of your voice a little and adds about 30 ms of delay."
+            : Flow.Core.Engine is not null ? "It adds about 10 ms of delay. You won't notice it."
+            : "It adds 30 ms or more of delay, most of all in YouTube and Podcast mode. In games you won't notice it."
             : $"This mic runs at {fs / 1000:0.#} kHz. Noise removal needs 48 kHz.";
+        EchoAmount.Set(s.Echo.Amount);
+        EchoNote.Text = Mic.Measurements!.EchoMs is not { } ms ? "Retune to have your room measured."
+            : ms >= Sound.EchoFromMs ? $"Your room rings for about {ms / 1000:0.0} seconds." : "Your room hardly echoes. You don't need this one.";
+        FinishAmount.Set(s.Finish.Amount);
+        FxReverb.Set(s.Effects.Reverb);
+        FxDelay.Set(s.Effects.Delay);
+        FxDelayMs.Set(s.Effects.DelayMs);
+        FxDouble.Set(s.Effects.Double);
         GateThreshold.Set(s.Gate.ThresholdDb);
         GateRelease.Set(s.Gate.ReleaseMs);
         DeEsserAmount.Set(s.DeEsser.Amount);
@@ -213,6 +251,10 @@ public partial class SoundView : LivePage
             StageKind.Gate => "Opens at " + T(s.Gate.ThresholdDb, Unit.Db),
             StageKind.Eq => s.Eq.Points.Count switch { 0 => "Flat", 1 => "1 point", var n => $"{n} points" },
             StageKind.DeEsser => T(s.DeEsser.Amount, Unit.Percent),
+            StageKind.Echo => T(s.Echo.Amount, Unit.Percent),
+            StageKind.Finish => $"{FinishName(s.Finish.Amount)}, {T(s.Finish.Amount, Unit.Percent)}",
+            StageKind.Effects => string.Join(", ", new[] { (s.Effects.Reverb, "Reverb"), (s.Effects.Delay, "Delay"), (s.Effects.Double, "Double") }
+                .Where(e => e.Item1 > 0).Select(e => e.Item2)) is { Length: > 0 } fx ? fx : "Nothing turned up",
             StageKind.Compressor => T(s.Compressor.Ratio, Unit.Ratio) + " over " + T(s.Compressor.ThresholdDb, Unit.Db),
             _ => "At " + T(s.Limiter.CeilingDb, Unit.Db),
         };
@@ -237,6 +279,9 @@ public partial class SoundView : LivePage
         EqPanel.Visibility = V(kind == StageKind.Eq);
         LevelPanel.Visibility = V(kind is not (StageKind.HighPass or StageKind.Hum or StageKind.Eq));
         NoisePanel.Visibility = V(kind == StageKind.Noise);
+        EchoPanel.Visibility = V(kind == StageKind.Echo);
+        FinishPanel.Visibility = V(kind == StageKind.Finish);
+        EffectsPanel.Visibility = V(kind == StageKind.Effects);
         GatePanel.Visibility = V(kind == StageKind.Gate);
         DeEsserPanel.Visibility = V(kind == StageKind.DeEsser);
         CompressorPanel.Visibility = V(kind == StageKind.Compressor);
@@ -457,7 +502,7 @@ public partial class SoundView : LivePage
     {
         Syncing = true;
         Level.SelectedIndex = state is "" or "simple" or "tested" ? 0 : 1;
-        if (Enum.TryParse<StageKind>(state, true, out var kind)) Stages.SelectedIndex = (int)kind;
+        if (Enum.TryParse<StageKind>(state, true, out var kind)) Stages.SelectedItem = _stages.FirstOrDefault(r => r.Kind == kind) ?? Stage;
         Syncing = false;
         ShowLevel();
         ShowStage();

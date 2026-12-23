@@ -38,6 +38,7 @@ public partial class App : Application
     MicWatcher? _watcher;
     AppWatcher? _apps;
     Tray? _tray;
+    DispatcherTimer? _updates;
     MainWindow? _window;
     Flow? _flow;
 
@@ -117,6 +118,12 @@ public partial class App : Application
         core.Changed += () => Dispatcher.BeginInvoke(() => _apps?.Watch(AutoSwitch.Watched(core.Settings)));
 
         _tray = new Tray(core, ShowWindow, Quit);
+        core.Updates.DropOld();
+        _updates = new DispatcherTimer(TimeSpan.FromMinutes(1), DispatcherPriority.Background, OnUpdateTime, Dispatcher);
+#if DEBUG
+        if (SettingsStore.IsDevRun) _updates.Stop(); // a dev run doesn't go online by itself
+        if (e.Args.Contains("--update-now")) Dispatcher.BeginInvoke(async () => { await core.Updates.LookAsync(); await core.Updates.InstallAsync(); });
+#endif
 
         bool toTray = files.Length == 0 && e.Args.Contains(StartupEntry.TrayArg) && core.Settings.Mics.Values.Any(m => m.IsTuned);
         if (toTray) Dispatcher.BeginInvoke(TrimMemory, DispatcherPriority.ApplicationIdle);
@@ -275,6 +282,25 @@ public partial class App : Application
         _core?.NotifyChanged();
     }
 
+    // ---------------------------------------------------------------- updates
+
+    async void OnUpdateTime(object? sender, EventArgs e)
+    {
+        _updates!.Interval = TimeSpan.FromHours(1);
+        if (_core is not { } core || !Updates.Due(core.Settings, DateTimeOffset.Now)) return;
+        await core.Updates.LookAsync(quietly: true);
+        // Without an answer it tries again in an hour.
+        if (core.Updates.State is not (UpdateState.Found or UpdateState.Newest)) return;
+        core.Settings.UpdatesLookedAt = DateTimeOffset.Now;
+        if (core.Updates.Found is { } update && core.Settings.UpdateTold != update.Version.ToString())
+        {
+            core.Settings.UpdateTold = update.Version.ToString();
+            _tray?.TellUpdate(update);
+        }
+        // Before the first tuning there's no file worth creating.
+        if (core.Settings.Mics.Values.Any(m => m.IsTuned)) core.Save();
+    }
+
     // ---------------------------------------------------------------- exit
 
     void Quit()
@@ -285,6 +311,7 @@ public partial class App : Application
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _updates?.Stop();
         _tray?.Dispose();
         _watcher?.Dispose();
         _apps?.Dispose();

@@ -47,11 +47,14 @@
               <RowDefinition Height="Auto" />
               <RowDefinition Height="24" />
               <RowDefinition Height="Auto" />
+              <RowDefinition Height="24" />
+              <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <ui:ParamSlider x:Name="Warmth" Label="Warmth" Hint="Fuller and deeper, or lighter" Unit="Signed" Min="-6" Max="6" Step="0.5" />
-            <ui:ParamSlider x:Name="Clarity" Grid.Column="2" Label="Clarity" Hint="Crisper words, or softer" Unit="Signed" Min="-6" Max="6" Step="0.5" />
-            <ui:ParamSlider x:Name="Noise" Grid.Row="2" Label="Noise removal" Hint="Fans, keyboards and room noise" Min="0" Max="3" Step="1" Steps="True" />
-            <ui:ParamSlider x:Name="Volume" Grid.Row="2" Grid.Column="2" Label="Volume" Hint="How loud others hear you" Unit="SignedDb" Min="-12" Max="12" Step="0.5" />
+            <ui:ParamSlider x:Name="Finish" Grid.ColumnSpan="3" Label="Studio finish" Hint="One steady level, no mud, no sharp edges. Natural on the left, broadcast on the right" Min="0" Max="100" Step="5" />
+            <ui:ParamSlider x:Name="Warmth" Grid.Row="2" Label="Warmth" Hint="Fuller and deeper, or lighter" Unit="Signed" Min="-6" Max="6" Step="0.5" />
+            <ui:ParamSlider x:Name="Clarity" Grid.Row="2" Grid.Column="2" Label="Clarity" Hint="Crisper words, or softer" Unit="Signed" Min="-6" Max="6" Step="0.5" />
+            <ui:ParamSlider x:Name="Noise" Grid.Row="4" Label="Noise removal" Hint="Fans, keyboards and room noise" Min="0" Max="3" Step="1" Steps="True" />
+            <ui:ParamSlider x:Name="Volume" Grid.Row="4" Grid.Column="2" Label="Volume" Hint="How loud others hear you" Unit="SignedDb" Min="-12" Max="12" Step="0.5" />
           </Grid>
         </StackPanel>
       </Border>
@@ -124,6 +127,21 @@
                 <StackPanel x:Name="NoisePanel">
                   <ui:ParamSlider x:Name="NoiseStrength" Label="Strength" Min="1" Max="3" Step="1" Steps="True" />
                   <TextBlock x:Name="NoiseNote" Style="{StaticResource Field.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+                <StackPanel x:Name="EchoPanel">
+                  <ui:ParamSlider x:Name="EchoAmount" Label="Strength" Unit="Percent" Min="0" Max="100" Step="5" />
+                  <TextBlock x:Name="EchoNote" Style="{StaticResource Field.Hint}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+                <StackPanel x:Name="FinishPanel">
+                  <ui:ParamSlider x:Name="FinishAmount" Label="Amount" Hint="Natural on the left, broadcast on the right" Unit="Percent" Min="0" Max="100" Step="5" />
+                  <TextBlock Style="{StaticResource Field.Hint}" TextWrapping="Wrap" Margin="0,8,0,0"
+                             Text="The Studio finish slider under Simple moves the compressor along with this one." />
+                </StackPanel>
+                <StackPanel x:Name="EffectsPanel">
+                  <ui:ParamSlider x:Name="FxReverb" Label="Reverb" Hint="The room around your voice" Unit="Percent" Min="0" Max="100" Step="5" />
+                  <ui:ParamSlider x:Name="FxDelay" Label="Delay" Hint="Repeats the ends of your lines" Unit="Percent" Min="0" Max="100" Step="5" Margin="0,16,0,0" />
+                  <ui:ParamSlider x:Name="FxDelayMs" Label="Delay time" Hint="500 ms is one beat at 120 BPM" Unit="Ms" Min="40" Max="800" Step="5" Log="True" Margin="0,16,0,0" />
+                  <ui:ParamSlider x:Name="FxDouble" Label="Double" Hint="As if you had sung it twice" Unit="Percent" Min="0" Max="100" Step="5" Margin="0,16,0,0" />
                 </StackPanel>
                 <StackPanel x:Name="GatePanel">
                   <ui:ParamSlider x:Name="GateThreshold" Label="Opens at" Hint="Quieter than this is turned down" Unit="Db" Min="-80" Max="-20" Step="1" />

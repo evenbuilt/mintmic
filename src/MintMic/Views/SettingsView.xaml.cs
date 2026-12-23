@@ -22,9 +22,17 @@ public partial class SettingsView : ScreenBase, IPage
 
     public Page Page => Page.Settings;
 
-    public override void OnShown() => Fill();
+    public override void OnShown()
+    {
+        Flow.Core.Updates.Changed += OnUpdates;
+        Fill();
+    }
 
-    public override void OnLeaving() => MuteKey.Cancel();
+    public override void OnLeaving()
+    {
+        Flow.Core.Updates.Changed -= OnUpdates;
+        MuteKey.Cancel();
+    }
 
     void Fill()
     {
@@ -33,6 +41,10 @@ public partial class SettingsView : ScreenBase, IPage
         _filling = false;
         MuteKey.Show();
         Startup.IsChecked = Flow.Settings.StartWithWindows && StartupEntry.IsSet();
+
+        LookForUpdates.IsChecked = Flow.Settings.LookForUpdates;
+        OnUpdates();
+        ShowExtras();
 
         var driver = Flow.Core.Driver;
         DriverName.Text = $"{driver.Name} by {driver.Maker}";
@@ -56,6 +68,71 @@ public partial class SettingsView : ScreenBase, IPage
                 ? $"On for {mic.Name}"
                 : $"Not on {mic.Name}";
         else ApoHint.Text = install.Version is { } v ? $"Version {v}" : "Installed";
+    }
+
+    // ------------------------------------------------------------- updates
+
+    void OnUpdates() => ShowUpdate(Flow.Core.Updates.State, Flow.Core.Updates.Found?.Version, Flow.Core.Updates.Progress, Flow.Core.Updates.Problem);
+
+    void ShowUpdate(UpdateState state, Version? found, double progress, string? problem)
+    {
+        UpdateTitle.Text = found is null ? "MintMic " + Flow.Core.Updates.Current : $"MintMic {found} is ready";
+        UpdateHint.Text = state switch
+        {
+            UpdateState.Looking => "Looking for a newer version",
+            UpdateState.Newest => "You have the newest version",
+            UpdateState.Found => Updates.Installed ? $"You have {Flow.Core.Updates.Current}. Your sound stops for a few seconds while it installs" : $"You have {Flow.Core.Updates.Current}",
+            UpdateState.Loading => $"Downloading, {progress * 100:0}%",
+            UpdateState.Installing => "Installing. MintMic opens again by itself",
+            UpdateState.Failed => problem,
+            _ => "The version you have",
+        };
+        if (state == UpdateState.Failed) UpdateHint.Foreground = (System.Windows.Media.Brush)FindResource("B.Danger");
+        else UpdateHint.ClearValue(System.Windows.Controls.TextBlock.ForegroundProperty);
+        UpdateButton.Content = found is null ? "Check for updates" : Updates.Installed ? "Update" : "Download";
+        UpdateButton.Style = (Style)FindResource(found is null ? "Button.Soft" : "Button.Primary");
+        UpdateButton.IsEnabled = state is not (UpdateState.Looking or UpdateState.Loading or UpdateState.Installing);
+    }
+
+    async void OnUpdate(object sender, RoutedEventArgs e)
+    {
+        var updates = Flow.Core.Updates;
+        if (updates.Found is null) await updates.LookAsync();
+        else if (Updates.Installed) await updates.InstallAsync();
+        else Flow.Open(Updates.DownloadPage);
+    }
+
+    void OnLookForUpdates(object sender, RoutedEventArgs e)
+    {
+        Flow.Settings.LookForUpdates = LookForUpdates.IsChecked == true;
+        Flow.Core.Save();
+    }
+
+    // ------------------------------------------------------------- extras
+
+    void ShowExtras()
+    {
+        var x = Flow.Settings.Extras;
+        bool engine = Flow.Core.Engine is not null || Flow.Core.Install is null;
+        Coach.IsChecked = x.MicCoach;
+        Echo.IsChecked = x.EchoReduction;
+        Artist.IsChecked = x.ArtistModes;
+        Studio.IsChecked = x.StudioNoise && engine && EngineProcess.HasStudio;
+        Studio.IsEnabled = engine && EngineProcess.HasStudio;
+        StudioHint.Text = !engine ? "Needs the virtual mic instead of Equalizer APO"
+            : EngineProcess.HasStudio ? "Gets more noise out in every mode but Gaming. Uses more of your processor"
+            : "Not installed. Run the MintMic installer again and tick it";
+    }
+
+    void OnExtra(object sender, RoutedEventArgs e)
+    {
+        var x = Flow.Settings.Extras;
+        Flow.Core.SetExtras(new Extras
+        {
+            MicCoach = Coach.IsChecked == true, EchoReduction = Echo.IsChecked == true, ArtistModes = Artist.IsChecked == true,
+            // Can't be switched here without its file, and then what was chosen stays.
+            StudioNoise = Studio.IsEnabled ? Studio.IsChecked == true : x.StudioNoise,
+        });
     }
 
     void ShowEngine()
@@ -148,6 +225,12 @@ public partial class SettingsView : ScreenBase, IPage
                 VirtualButton.Content = "Use it in your apps";
                 NoiseHint.Text = "Through nnnoiseless, BSD";
                 ApoRow.Visibility = ApoRule.Visibility = Visibility.Collapsed;
+                break;
+            case "update":
+                ShowUpdate(UpdateState.Found, new Version(1, 3, 0), 0, null);
+                break;
+            case "loading":
+                ShowUpdate(UpdateState.Loading, new Version(1, 3, 0), 0.42, null);
                 break;
             case "capturing":
                 MuteKey.Demo();

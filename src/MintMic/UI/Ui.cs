@@ -77,6 +77,8 @@ public static class Icons
         Core.Mode.Streaming => "Icon.Streaming",
         Core.Mode.YouTube => "Icon.YouTube",
         Core.Mode.Podcast => "Icon.Podcast",
+        Core.Mode.Singing => "Icon.Singing",
+        Core.Mode.Rap => "Icon.Rap",
         _ => "Icon.Gaming",
     });
 }
@@ -89,6 +91,8 @@ public static class ModeText
         Core.Mode.Gaming => "Gaming",
         Core.Mode.Streaming => "Streaming",
         Core.Mode.YouTube => "YouTube",
+        Core.Mode.Singing => "Singing",
+        Core.Mode.Rap => "Rap",
         _ => "Podcast",
     };
 
@@ -100,6 +104,8 @@ public static class ModeText
         Core.Mode.Gaming => "Cuts through game audio",
         Core.Mode.Streaming => "Full and clear on stream",
         Core.Mode.YouTube => "Natural and detailed",
+        Core.Mode.Singing => "Open, with a little room",
+        Core.Mode.Rap => "Up front and punchy",
         _ => "Warm and rich",
     };
 
@@ -108,6 +114,8 @@ public static class ModeText
         Core.Mode.Gaming => "For games and voice chat",
         Core.Mode.Streaming => "For live streams",
         Core.Mode.YouTube => "For videos you edit",
+        Core.Mode.Singing => "For singing live or on a call. Noise removal is off, it would eat held notes.",
+        Core.Mode.Rap => "For rap and fast vocals",
         _ => "For long, close-up talking",
     };
 

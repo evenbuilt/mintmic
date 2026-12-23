@@ -57,7 +57,12 @@ public partial class ListenView : ScreenBase
             case Phase.Read:
                 MoveRing(Place.Compact, RingMode.Live, Icons.Mic, Tone.Bright);
                 title = _after ? "Now read this" : "Read this out loud";
-                body = "Talk the way you normally would.";
+                body = Flow.Mode switch
+                {
+                    Mode.Singing => "Sing it, any tune, as loud as you normally would.",
+                    Mode.Rap => "Rap it, as loud as you normally would.",
+                    _ => "Talk the way you normally would.",
+                };
                 break;
             case Phase.Finishing:
                 title = "Got it";
@@ -323,6 +328,10 @@ static class Lines
         (Mode.Streaming, true) => "Thanks so much for the follow. Drop your questions in chat and I'll answer a few before the next match.",
         (Mode.YouTube, false) => "In this video I'll show you three simple fixes that make a big difference, so stick around until the end.",
         (Mode.YouTube, true) => "If this helped, you know what to do. Leave a comment with your setup and I'll see you in the next one.",
+        (Mode.Singing, false) => "Lights are low and the night is long, carry me home on a quiet song, hold every word till the morning's gone.",
+        (Mode.Singing, true) => "Rain on the window, slow and low, sing me the only tune I know, follow the river and let it go.",
+        (Mode.Rap, false) => "Step to the mic with a pocket full of rhymes, quick on the kick and I'm keeping all the time, back to the track, put it all on the line.",
+        (Mode.Rap, true) => "Count to the beat, I got rhythm in the room, sharp on the snare and I'm heavy on the boom, stop, drop, run it from the top, resume.",
         (Mode.Podcast, false) => "Welcome to the show. This week we're talking about the small habits that shape our days, and why they matter.",
         _ => "That's all for this episode. Thanks for listening, and share it with a friend who'd enjoy it too.",
     };

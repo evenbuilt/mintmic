@@ -11,7 +11,7 @@
     <RootNamespace>MintMic</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\MintMic.ico</ApplicationIcon>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Product>MintMic</Product>
     <Company>MintMic</Company>
     <Authors>MintMic</Authors>
@@ -45,6 +45,8 @@
     <EmbeddedResource Include="Assets\Plugins\rnnoise_mono.dll" LogicalName="MintMic.Plugins.rnnoise_mono.dll" />
     <EmbeddedResource Include="Assets\Plugins\mintmic_voice.dll" LogicalName="MintMic.Plugins.mintmic_voice.dll" />
     <EmbeddedResource Include="Assets\Engine\mintmic-engine.exe" LogicalName="MintMic.Engine.mintmic-engine.exe" />
+    <!-- The studio engine stays outside: the installer adds it for those who tick it. Dev runs find it next to the app. -->
+    <None Include="Assets\Studio\mintmic-engine-studio.exe" Link="mintmic-engine-studio.exe" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="Never" Condition="'$(Configuration)' == 'Debug' And Exists('Assets\Studio\mintmic-engine-studio.exe')" />
     <EmbeddedResource Include="Assets\Engine\LICENSES.txt" LogicalName="MintMic.Engine.LICENSES.txt" />
     <EmbeddedResource Include="Assets\Plugins\RNNOISE-LICENSE.txt" LogicalName="MintMic.Plugins.RNNOISE-LICENSE.txt" />
   </ItemGroup>

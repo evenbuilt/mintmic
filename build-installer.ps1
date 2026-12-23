@@ -71,9 +71,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed ($LASTEXITCODE)" }
 } finally { if (Test-Path $plain) { Move-Item $plain $engine -Force } }
 $exe = Join-Path $work 'app\MintMic.exe'
+$studio = Join-Path $work 'mintmic-engine-studio.exe'
+Copy-Item (Join-Path $root 'src\MintMic\Assets\Studio\mintmic-engine-studio.exe') $studio
 # Nothing of this PC may go out to other people: no user name, no folder. Looked for as plain text and as Windows writes it.
 $private = @($env:USERPROFILE, $root) + @(@($env:USERNAME, $env:COMPUTERNAME) | Where-Object { $_.Length -ge 4 }) # a shorter one is part of ordinary words
-foreach ($file in Get-ChildItem (Join-Path $work 'app') -Recurse -File) {
+foreach ($file in @(Get-ChildItem (Join-Path $work 'app') -Recurse -File) + (Get-Item $studio)) {
     $bytes = [Text.Encoding]::GetEncoding(28591).GetString([IO.File]::ReadAllBytes($file.FullName))
     foreach ($word in $private) {
         if ($bytes.IndexOf($word, [StringComparison]::OrdinalIgnoreCase) -ge 0 -or $bytes.IndexOf(($word -replace '(.)', "`$1`0"), [StringComparison]::OrdinalIgnoreCase) -ge 0) {
@@ -81,7 +83,7 @@ foreach ($file in Get-ChildItem (Join-Path $work 'app') -Recurse -File) {
         }
     }
 }
-if ($signtool) { Add-Signature $exe }
+if ($signtool) { Add-Signature $exe; Add-Signature $studio }
 $version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 
 # ------------------------------------------------------------------ the texts, for the installer's pages

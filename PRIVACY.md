@@ -1,6 +1,6 @@
 # MintMic Privacy
 
-Last changed: December 21, 2026
+Last changed: December 23, 2026
 
 This page is about the MintMic app and the website www.mintmic.com. "We" means MintMic.
 
@@ -29,13 +29,14 @@ None of this is sent to us.
 
 ## What the app sends over the internet
 
-MintMic goes online only for the Community tab, and only when you use it:
+MintMic goes online for two things: to look for a new version, and for the Community tab when you use it.
 
+- **New versions.** Once a day MintMic asks GitHub, where its releases are, which version is the newest. GitHub sees your IP address, as with any website. MintMic sends nothing about you, your PC or your mic, and we don't see it. An update is only downloaded when you click Update. You can switch this off under Settings, Tell me about new versions.
 - **Browsing.** When you open the tab, MintMic asks our server for profiles. As with any website, the server sees your IP address, the MintMic version and what you searched for.
 - **Sharing.** This needs an account, and you sign in through your browser. MintMic shows you exactly what it will send before you send it: the profile's name, creator name, description, mic model, tags and sound settings. Never a recording, a device number or a file path.
 - **Staying signed in.** The sign-in is stored on your PC, encrypted by Windows for your user only.
 
-An edition of MintMic without the Community tab never goes online by itself.
+An edition of MintMic without the Community tab only looks for new versions.
 
 ## What the website keeps
 
@@ -70,6 +71,8 @@ These companies work for us and get only what their part needs. Their computers 
 - **Neon** holds the database and the accounts.
 - **Resend** sends the emails with sign-in codes.
 
+The installer and the updates are downloaded from **GitHub**, which has its own privacy rules.
+
 We don't give your data to anyone else, unless the law makes us. We don't sell it and don't share it for ads.
 
 If a link opens another website, that website's own privacy rules apply.
@@ -80,7 +83,7 @@ You can do most of it yourself, right away:
 
 - Remove a profile, or your whole account with everything you shared, on the Account page.
 - Delete everything on your PC in MintMic under Settings, then Remove everything, or when you uninstall.
-- Don't open the Community tab, and MintMic never goes online.
+- Switch off Tell me about new versions and don't open the Community tab, and MintMic never goes online.
 
 Wherever you live, you can also ask us what we have about you, have it corrected, get a copy or have it deleted. Write to legal@mintmic.com from the address it's about. We answer within 30 days, and asking never changes how we treat you.
 

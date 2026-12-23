@@ -61,15 +61,21 @@ public sealed class VoiceEngine : ISoundOutput, IDisposable
             var use = overrides is not null && overrides.TryGetValue(id, out var o) ? o
                 : mic is { Enabled: true, IsTuned: true } ? ChainUse.Active : ChainUse.Bypass;
             // Switched off still carries the voice: apps are listening to the virtual mic, not to the real one.
-            Process.Run(id, to.PlayId, use == ChainUse.Active && mic!.Chain(id) is { } chain ? EngineSound.For(chain) : EngineSound.Off);
+            var chain = mic?.Chain(id, Here(settings.Extras));
+            // Before and after run in the same engine, so comparing them never interrupts the voice.
+            Process.Run(id, to.PlayId, use == ChainUse.Active && chain is not null ? EngineSound.For(chain) : EngineSound.Off, chain is { Studio: true });
         }
     }
 
     public void ApplyStage(AppSettings settings, string micId, MicChain? chain)
     {
         lock (_gate)
-            if (_virtual is { } to) Process.Run(micId, to.PlayId, chain is null ? EngineSound.Off : EngineSound.For(chain));
+            if (_virtual is { } to) Process.Run(micId, to.PlayId, chain is null ? EngineSound.Off : EngineSound.For(chain),
+                settings.Mics.TryGetValue(micId, out var mic) && mic.Chain(micId, Here(settings.Extras)) is { Studio: true });
     }
+
+    /// <summary>The extras this PC can really run.</summary>
+    public static Extras Here(Extras extras) => extras with { StudioNoise = extras.StudioNoise && EngineProcess.HasStudio };
 
     public void Dispose() => Process.Dispose();
 }

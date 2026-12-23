@@ -147,11 +147,11 @@ public partial class SoundPreview : UserControl
                 if (_made is not { } made || made.Sound != sound || made.Mode != _mode)
                 {
                     var (mode, rate) = (_mode, _rate);
-                    var chain = MicChain.For("preview", "Preview", sound, mode, rate == RnNoise.RequiredSampleRate);
+                    var chain = MicChain.For("preview", "Preview", sound, mode, rate == RnNoise.RequiredSampleRate, Engine.VoiceEngine.Here(flow.Settings.Extras));
                     // Through whatever the mic will really go through.
                     bool engine = flow.Core.Engine is not null && rate == RnNoise.RequiredSampleRate;
                     var done = await Task.Run(() => engine
-                        ? Engine.EngineProcess.Render(flow.Core.Store.EngineDir, clip, Engine.EngineSound.For(chain))
+                        ? Engine.EngineProcess.Render(flow.Core.Store.EngineDir, clip, Engine.EngineSound.For(chain), chain.Studio)
                         : OfflineChain.Run(clip, rate, chain, flow.Core.Store.PreviewDir));
                     if (v != _playing || _clip != clip) return;
                     _made = made = (sound, mode, done);

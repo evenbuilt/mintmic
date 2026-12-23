@@ -56,7 +56,7 @@ public sealed class ConfigSync : ISoundOutput
                 continue;
             }
 
-            if (mic.Chain(id) is { } chain) sections.Add((chain, use));
+            if (mic.Chain(id, settings.Extras) is { } chain) sections.Add((chain, use));
         }
 
         // Probe sections are for mics that may not be tuned yet.

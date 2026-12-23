@@ -1228,6 +1228,27 @@
     </Setter>
   </Style>
 
+  <!-- The same in two rows, for more choices than fit next to each other -->
+  <Style x:Key="List.SegmentedRows" TargetType="ListBox" BasedOn="{StaticResource List.Segmented}">
+    <Setter Property="ItemsPanel">
+      <Setter.Value>
+        <ItemsPanelTemplate>
+          <UniformGrid Columns="3" />
+        </ItemsPanelTemplate>
+      </Setter.Value>
+    </Setter>
+    <Setter Property="Template">
+      <Setter.Value>
+        <ControlTemplate TargetType="ListBox">
+          <Border Height="64" Padding="3" CornerRadius="{StaticResource Radius.Md}"
+                  Background="{StaticResource B.Surface1}" BorderBrush="{StaticResource B.Border}" BorderThickness="1">
+            <ItemsPresenter />
+          </Border>
+        </ControlTemplate>
+      </Setter.Value>
+    </Setter>
+  </Style>
+
   <Style x:Key="ListItem.Segment" TargetType="ListBoxItem">
     <Setter Property="OverridesDefaultStyle" Value="True" />
     <Setter Property="Cursor" Value="Hand" />

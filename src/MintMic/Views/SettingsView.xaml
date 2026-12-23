@@ -45,6 +45,67 @@
           </Grid>
         </StackPanel>
       </Border>
+      <TextBlock Text="Updates" Style="{StaticResource Text.Caption}" Margin="4,24,0,8" />
+      <Border Style="{StaticResource Panel.Card}" Padding="16,4">
+        <StackPanel>
+          <Grid Height="{StaticResource Row.Height}">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,152,0">
+              <TextBlock x:Name="UpdateTitle" Style="{StaticResource Field.Label}" />
+              <TextBlock x:Name="UpdateHint" Style="{StaticResource Field.Hint}" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+            <Button x:Name="UpdateButton" Style="{StaticResource Button.Soft}" Height="{StaticResource Control.HeightSm}" MinWidth="136" Padding="16,0" HorizontalAlignment="Right" VerticalAlignment="Center" Click="OnUpdate" />
+          </Grid>
+          <Border Style="{StaticResource Panel.Rule}" />
+          <Grid Height="{StaticResource Row.Height}">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,72,0">
+              <TextBlock Text="Tell me about new versions" Style="{StaticResource Field.Label}" />
+              <TextBlock Text="Looks once a day. Nothing is installed until you click Update" Style="{StaticResource Field.Hint}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <ui:Switch x:Name="LookForUpdates" Style="{StaticResource Toggle.Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      AutomationProperties.Name="Tell me about new versions" Click="OnLookForUpdates" />
+          </Grid>
+        </StackPanel>
+      </Border>
+      <TextBlock Text="Extras" Style="{StaticResource Text.Caption}" Margin="4,24,0,8" />
+      <Border Style="{StaticResource Panel.Card}" Padding="16,4">
+        <StackPanel>
+          <Grid Height="{StaticResource Row.Height}">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,72,0">
+              <TextBlock Text="Mic coach" Style="{StaticResource Field.Label}" />
+              <TextBlock x:Name="CoachHint" Text="Says so while tuning when your mic is too far away or your room echoes" Style="{StaticResource Field.Hint}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <ui:Switch x:Name="Coach" Style="{StaticResource Toggle.Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      AutomationProperties.Name="Mic coach" Click="OnExtra" />
+          </Grid>
+          <Border Style="{StaticResource Panel.Rule}" />
+          <Grid Height="{StaticResource Row.Height}">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,72,0">
+              <TextBlock Text="Echo reduction" Style="{StaticResource Field.Label}" />
+              <TextBlock x:Name="EchoHint" Text="Takes out some of the room. Set for your room when you tune" Style="{StaticResource Field.Hint}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <ui:Switch x:Name="Echo" Style="{StaticResource Toggle.Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      AutomationProperties.Name="Echo reduction" Click="OnExtra" />
+          </Grid>
+          <Border Style="{StaticResource Panel.Rule}" />
+          <Grid Height="{StaticResource Row.Height}">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,72,0">
+              <TextBlock Text="Studio noise removal" Style="{StaticResource Field.Label}" />
+              <TextBlock x:Name="StudioHint" Text="Gets more noise out, but not in Gaming" Style="{StaticResource Field.Hint}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <ui:Switch x:Name="Studio" Style="{StaticResource Toggle.Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      AutomationProperties.Name="Studio noise removal" Click="OnExtra" />
+          </Grid>
+          <Border Style="{StaticResource Panel.Rule}" />
+          <Grid Height="{StaticResource Row.Height}">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,72,0">
+              <TextBlock Text="Singing and Rap" Style="{StaticResource Field.Label}" />
+              <TextBlock x:Name="ArtistHint" Text="Two more modes, with reverb, delay and doubling" Style="{StaticResource Field.Hint}" TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+            <ui:Switch x:Name="Artist" Style="{StaticResource Toggle.Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                      AutomationProperties.Name="Singing and Rap" Click="OnExtra" />
+          </Grid>
+        </StackPanel>
+      </Border>
       <TextBlock Text="Sound engine" Style="{StaticResource Text.Caption}" Margin="4,24,0,8" />
       <Border Style="{StaticResource Panel.Card}" Padding="16,4">
         <StackPanel>

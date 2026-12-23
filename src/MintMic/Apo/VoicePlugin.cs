@@ -6,8 +6,8 @@ using MintMic.Core;
 namespace MintMic.Apo;
 
 /// <summary>
-/// MintMic's own stages that Equalizer APO has no filters for: gate, de-esser, compressor, volume and limiter
-/// (native\mintmic-voice). It runs twice: the gate before the EQ, the rest after it.
+/// MintMic's own stages that Equalizer APO has no filters for: echo reduction, gate, de-esser, finish, compressor,
+/// effects, volume and limiter (native\mintmic-voice). It runs twice: echo and gate before the EQ, the rest after it.
 /// </summary>
 public static class VoicePlugin
 {
@@ -15,10 +15,15 @@ public static class VoicePlugin
 
     /// <summary>What one copy of the plugin does. Anything left null is off.</summary>
     public sealed record Settings(GateStage? Gate = null, DeEsserStage? DeEsser = null, CompressorStage? Compressor = null,
-        double VolumeDb = 0, LimiterStage? Limiter = null)
+        double VolumeDb = 0, LimiterStage? Limiter = null, EchoStage? Echo = null, FinishStage? Finish = null, EffectsStage? Effects = null)
     {
+        /// <summary>The level the finish keeps the voice at, and what kind of voice it is.</summary>
+        public double TargetDb { get; init; } = -20;
+        public VoiceStyle Style { get; init; }
+
         public bool DoesNothing => Gate is not { On: true } && DeEsser is not { On: true } && Compressor is not { On: true }
-                                   && Limiter is not { On: true } && Math.Abs(VolumeDb) < 0.05;
+                                   && Limiter is not { On: true } && Math.Abs(VolumeDb) < 0.05
+                                   && Echo is not { On: true } && Finish is not { On: true } && Effects is not { On: true };
     }
 
     /// <summary>How far the limiter looks ahead.</summary>
@@ -62,13 +67,16 @@ public static class VoicePlugin
             try { File.Delete(f); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
     }
 
-    /// <summary>The settings block params.rs reads: "MMV1", then fifteen little-endian floats in its order.</summary>
+    /// <summary>The settings block params.rs reads: "MMV2", then twenty-five little-endian floats in its order.</summary>
     public static byte[] Chunk(Settings s)
     {
         var g = s.Gate ?? new(false, -50, 200);
         var d = s.DeEsser ?? new(false, 50, 6500);
         var c = s.Compressor ?? new(false, -24, 3, 10, 150, 0);
         var l = s.Limiter ?? new(false, -1);
+        var e = s.Echo ?? Sound.NoEcho;
+        var f = s.Finish ?? Sound.NoFinish;
+        var x = s.Effects is { On: true } on ? on : new EffectsStage(false, 0, 0, 300, 0);
         var values = new[]
         {
             g.On ? 1 : 0, g.ThresholdDb, g.ReleaseMs,
@@ -76,9 +84,12 @@ public static class VoicePlugin
             c.On ? 1 : 0, c.ThresholdDb, c.Ratio, c.AttackMs, c.ReleaseMs, c.MakeupDb,
             s.VolumeDb,
             l.On ? 1 : 0, l.CeilingDb,
+            e.On ? 1 : 0, e.Amount / 100,
+            f.On ? 1 : 0, f.Amount / 100, s.TargetDb, (int)s.Style,
+            x.Reverb / 100, x.Delay / 100, x.DelayMs, x.Double / 100,
         };
         var data = new byte[4 + values.Length * 4];
-        "MMV1"u8.CopyTo(data);
+        "MMV2"u8.CopyTo(data);
         for (int i = 0; i < values.Length; i++) BinaryPrimitives.WriteSingleLittleEndian(data.AsSpan(4 + i * 4), (float)values[i]);
         return data;
     }

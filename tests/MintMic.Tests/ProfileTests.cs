@@ -19,7 +19,10 @@ public class ProfileFileTests
     internal static readonly SharedProfile Example = new("Late night", "Sam", "Close to the mic.\nSoft voice.", "Test mic", Mode.Podcast,
         Sound.FromTuning(SoundTests.Room, Mode.Podcast) with { Warmth = 1.5, Gate = new(true, -48, 200), Compressor = new(true, -22, 3, 10, 150, 4) });
 
-    static JsonNode Json() => JsonNode.Parse(ProfileFile.Write(Example))!;
+    /// <summary>One that uses nothing newer than version 1.</summary>
+    static readonly SharedProfile Plain = Example with { Sound = Example.Sound with { Finish = Sound.NoFinish, Echo = Sound.NoEcho, Effects = Sound.NoEffects } };
+
+    static JsonNode Json(SharedProfile? p = null) => JsonNode.Parse(ProfileFile.Write(p ?? Example))!;
     static byte[] Bytes(JsonNode n) => Encoding.UTF8.GetBytes(n.ToJsonString());
     static ProfileFileException Refused(byte[] data) => Assert.Throws<ProfileFileException>(() => ProfileFile.Read(data));
 
@@ -43,6 +46,32 @@ public class ProfileFileTests
     }
 
     [Fact]
+    public void Older_mintmics_can_read_whatever_they_could_play()
+    {
+        Assert.Equal(1, (int)Json(Plain)["version"]!);
+        Assert.Null(Json(Plain)["sound"]!["finish"]);
+        Assert.Equal(Plain, ProfileFile.Read(ProfileFile.Write(Plain)));
+        Assert.Equal(2, (int)Json()["version"]!);
+        var song = Plain with { Mode = Mode.Singing };
+        Assert.Equal(2, (int)Json(song)["version"]!);
+        Assert.Equal(song, ProfileFile.Read(ProfileFile.Write(song)));
+
+        // Neither version borrows from the other.
+        var n = Json(Plain);
+        n["mode"] = "singing";
+        Refused(Bytes(n));
+        n = Json(Plain);
+        n["sound"]!["finish"] = Json()["sound"]!["finish"]!.DeepClone();
+        Refused(Bytes(n));
+        n = Json();
+        n["version"] = 1;
+        Refused(Bytes(n));
+        n = Json(Plain);
+        n["version"] = 2;
+        Refused(Bytes(n));
+    }
+
+    [Fact]
     public void Says_nothing_about_this_pc()
     {
         var p = Profile.From(Example);
@@ -54,6 +83,11 @@ public class ProfileFileTests
 
     [Fact]
     public void Every_field_has_to_be_there_once_with_the_right_type()
+    {
+        foreach (var example in new[] { Example, Plain }) EveryField(() => Json(example));
+    }
+
+    static void EveryField(Func<JsonNode> Json)
     {
         var paths = Paths(Json());
         Assert.True(paths.Count > 40);
@@ -108,8 +142,8 @@ public class ProfileFileTests
         while (points.Count <= Sound.MaxPoints) points.Add(points[0]!.DeepClone());
         Refused(Bytes(many));
         var next = Json();
-        next["version"] = 2;
-        next["sound"]!["reverb"] = 1;
+        next["version"] = 3;
+        next["sound"]!["autotune"] = 1;
         Assert.Contains("newer MintMic", Refused(Bytes(next)).Message);
         Assert.Contains("isn't a MintMic profile", Refused("{}"u8.ToArray()).Message);
         Assert.Contains("isn't a MintMic profile", Refused("[1]"u8.ToArray()).Message);

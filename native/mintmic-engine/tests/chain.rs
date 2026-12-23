@@ -50,7 +50,7 @@ fn never_touches_the_heap_while_running() {
 #[test]
 fn reads_settings_and_refuses_anything_else() {
     let s = full();
-    assert!(s.on && s.noise == Some(Noise { threshold: 0.6, hold: 30, mix: 1.0 }) && s.gain_db == 12.0);
+    assert!(s.on && s.noise == Some(Noise { threshold: 0.6, hold: 30, mix: 1.0, deep_db: 0.0 }) && s.gain_db == 12.0);
     for bad in ["run=calc.exe", "gain=nan", "gain=", "clean=pk:1:2", "clean=pk:1:2:3:4", "tone=zz:1:2:3", "gate=00", "noise=1:2", "é=1", "on on=1"] {
         assert!(Settings::parse(bad).is_err(), "{bad}");
     }
@@ -229,4 +229,10 @@ fn queue_stays_short_with_clocks_apart() {
         assert!(dry <= 2, "{ppm} ppm: ran dry {dry} times");
         assert!(most < 480.0, "{ppm} ppm: up to {} ms waiting", most / 48.0);
     }
+}
+
+#[test]
+#[cfg(not(feature = "studio"))]
+fn studio_noise_removal_is_refused_where_it_is_not_built_in() {
+    assert!(Settings::parse("on deep=24").is_err());
 }

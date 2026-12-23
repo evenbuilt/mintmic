@@ -64,6 +64,21 @@ public sealed class InstallTests : IDisposable
     }
 
     [Fact]
+    public void What_was_ticked_in_the_installer_arrives_and_an_update_keeps_it()
+    {
+        Assert.Equal(new Extras(), Core().Settings.Extras);
+        SetupTasks.AfterInstall(Core(), null, SetupTasks.ReadExtras("extras=coach,echo,studio,artist"));
+        Assert.Equal(Extras.Full, Core().Settings.Extras);
+        SetupTasks.AfterInstall(Core(), null, SetupTasks.ReadExtras("extras=keep"));
+        Assert.Equal(Extras.Full, Core().Settings.Extras);
+        SetupTasks.AfterInstall(Core(), null, SetupTasks.ReadExtras("extras=none"));
+        Assert.Equal(new Extras { MicCoach = false }, Core().Settings.Extras);
+        foreach (var nonsense in new[] { "", "echo", "extras=echo,virus", "extras=Echo" }) Assert.Null(SetupTasks.ReadExtras(nonsense));
+        Assert.Null(SetupTasks.TryRun(new[] { "--uninstalling", "profiles=keep", "extras=echo" }));
+        Assert.Null(SetupTasks.TryRun(new[] { "--installed", "a", "b", "c" }));
+    }
+
+    [Fact]
     public void Uninstalling_puts_the_old_mics_back_and_can_keep_profiles()
     {
         var core = Core();

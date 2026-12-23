@@ -122,8 +122,10 @@ public abstract class LivePage : ScreenBase, ILivePage
 
     // ---------------------------------------------------------------- the simple sliders
 
-    protected void Wire(ParamSlider warmth, ParamSlider clarity, ParamSlider noise, ParamSlider volume)
+    protected void Wire(ParamSlider finish, ParamSlider warmth, ParamSlider clarity, ParamSlider noise, ParamSlider volume)
     {
+        finish.Format = FinishName;
+        finish.Moved += v => Desk.Edit(s => s.WithFinish(v), "finish");
         noise.Format = v => !(Mic?.NoiseAvailable ?? true) ? "Needs your mic at 48 kHz" : NoiseName((NoiseLevel)(int)v);
         warmth.Moved += v => Desk.Edit(s => s with { Warmth = v }, "warmth");
         clarity.Moved += v => Desk.Edit(s => s with { Clarity = v }, "clarity");
@@ -131,15 +133,24 @@ public abstract class LivePage : ScreenBase, ILivePage
         noise.Moved += v => Desk.Edit(s => s with { Noise = v < 0.5 ? s.Noise with { On = false } : new(true, (NoiseLevel)(int)Math.Round(v)) }, "noise");
     }
 
-    protected void Fill(ParamSlider warmth, ParamSlider clarity, ParamSlider noise, ParamSlider volume)
+    protected void Fill(ParamSlider finish, ParamSlider warmth, ParamSlider clarity, ParamSlider noise, ParamSlider volume)
     {
         if (Desk.Sound is not { } s) return;
+        finish.Set(s.Finish.On ? s.Finish.Amount : 0);
         warmth.Set(s.Warmth);
         clarity.Set(s.Clarity);
         volume.Set(s.VolumeDb);
         noise.IsEnabled = Mic!.NoiseAvailable;
         noise.Set(s.Noise.On && Mic.NoiseAvailable ? (int)s.Noise.Strength : 0);
     }
+
+    public static string FinishName(double amount) => amount switch
+    {
+        <= 0 => "Off",
+        <= 35 => "Natural",
+        <= 70 => "Polished",
+        _ => "Broadcast",
+    };
 
     public static string NoiseName(NoiseLevel l) => l switch
     {

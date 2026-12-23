@@ -19,8 +19,15 @@
                  HorizontalAlignment="Center" MaxWidth="{StaticResource Text.MaxWidth}" Margin="0,8,0,0" />
     </StackPanel>
 
-    <ListBox x:Name="Modes" Grid.Row="2" Margin="28,20,28,0" VerticalAlignment="Top"
+    <ScrollViewer Grid.Row="2" Margin="0,20,0,0" VerticalScrollBarVisibility="Auto" Focusable="False">
+    <StackPanel>
+    <ListBox x:Name="Modes" Margin="28,0,28,0" VerticalAlignment="Top"
              Style="{StaticResource List.Cards}" AutomationProperties.Name="Modes">
+      <ListBox.ItemsPanel>
+        <ItemsPanelTemplate>
+          <UniformGrid Columns="{Binding Tag, RelativeSource={RelativeSource AncestorType=ListBox}}" />
+        </ItemsPanelTemplate>
+      </ListBox.ItemsPanel>
       <ListBox.ItemContainerStyle>
         <Style TargetType="ListBoxItem" BasedOn="{StaticResource ListItem.Card}">
           <Setter Property="Margin" Value="4" />
@@ -29,14 +36,16 @@
       </ListBox.ItemContainerStyle>
       <ListBox.ItemTemplate>
         <DataTemplate DataType="{x:Type views:ModeCard}">
-          <StackPanel Margin="16" Height="64">
-            <ui:IconView x:Name="Glyph" Data="{Binding Icon}" Size="{StaticResource Icon.Md}" HorizontalAlignment="Left"
+          <DockPanel Margin="16,0" Height="64">
+            <ui:IconView x:Name="Glyph" Data="{Binding Icon}" Size="{StaticResource Icon.Md}" VerticalAlignment="Center"
                          Foreground="{StaticResource B.TextSecondary}" />
-            <TextBlock Text="{Binding Title}" Margin="0,8,0,0" Style="{StaticResource Text.Body}" FontWeight="SemiBold"
-                       Foreground="{StaticResource B.Text}" />
-            <TextBlock Text="{Binding Blurb}" Style="{StaticResource Text.Caption}" FontWeight="Regular"
-                       TextTrimming="CharacterEllipsis" />
-          </StackPanel>
+            <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+              <TextBlock Text="{Binding Title}" Style="{StaticResource Text.Body}" FontWeight="SemiBold"
+                         Foreground="{StaticResource B.Text}" />
+              <TextBlock Text="{Binding Blurb}" Style="{StaticResource Text.Caption}" FontWeight="Regular"
+                         TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+          </DockPanel>
           <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
               <Setter TargetName="Glyph" Property="Foreground" Value="{StaticResource B.Accent}" />
@@ -46,7 +55,40 @@
       </ListBox.ItemTemplate>
     </ListBox>
 
-    <StackPanel Grid.Row="3" Margin="32,0,32,24">
+      <!-- What this mode runs. Gaming gets the core and nothing else. -->
+      <Border Style="{StaticResource Panel.Card}" Margin="32,8,32,4" Padding="16,4">
+        <Grid>
+          <DockPanel x:Name="Light" Height="{StaticResource Row.Height}">
+            <ui:IconView Data="{StaticResource Icon.Check}" Size="{StaticResource Icon.Md}" Foreground="{StaticResource B.Accent}" VerticalAlignment="Center" />
+            <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+              <TextBlock Text="Best optimized experience" Style="{StaticResource Field.Label}" />
+              <TextBlock Text="Lowest delay, nothing extra running" Style="{StaticResource Field.Hint}" />
+            </StackPanel>
+          </DockPanel>
+          <UniformGrid x:Name="More" Columns="2">
+            <Grid x:Name="StudioRow" Height="{StaticResource Row.Height}" Margin="0,0,24,0">
+              <StackPanel VerticalAlignment="Center" Margin="0,0,64,0">
+                <TextBlock Text="Studio noise removal" Style="{StaticResource Field.Label}" />
+                <TextBlock Text="Gets more out, uses a bit more CPU" Style="{StaticResource Field.Hint}" />
+              </StackPanel>
+              <ui:Switch x:Name="Studio" Style="{StaticResource Toggle.Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                         AutomationProperties.Name="Studio noise removal" Click="OnExtra" />
+            </Grid>
+            <Grid Height="{StaticResource Row.Height}">
+              <StackPanel VerticalAlignment="Center" Margin="0,0,64,0">
+                <TextBlock Text="Echo reduction" Style="{StaticResource Field.Label}" />
+                <TextBlock Text="Only comes on if your room echoes" Style="{StaticResource Field.Hint}" />
+              </StackPanel>
+              <ui:Switch x:Name="Echo" Style="{StaticResource Toggle.Switch}" HorizontalAlignment="Right" VerticalAlignment="Center"
+                         AutomationProperties.Name="Echo reduction" Click="OnExtra" />
+            </Grid>
+          </UniformGrid>
+        </Grid>
+      </Border>
+    </StackPanel>
+    </ScrollViewer>
+
+    <StackPanel Grid.Row="3" Width="376" Margin="0,0,0,24">
       <Button x:Name="Primary" Content="Continue" Style="{StaticResource Button.Primary}" IsDefault="True" Click="OnContinue" />
       <Grid Height="{StaticResource Control.HeightSm}" Margin="0,8,0,0">
         <Button x:Name="Back" Content="Cancel" Style="{StaticResource Button.Ghost}" HorizontalAlignment="Center"

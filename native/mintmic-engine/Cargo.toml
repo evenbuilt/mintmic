@@ -18,6 +18,13 @@ mintmic-voice = { path = "../mintmic-voice" }
 # RNNoise, ported to Rust (BSD-3-Clause). Only the library, none of its command line parts.
 nnnoiseless = { version = "=0.5.2", default-features = false }
 
+# Studio noise removal (MIT or Apache-2.0), with its network inside. Only for `--features studio`.
+deep_filter = { git = "https://github.com/Rikorose/DeepFilterNet", tag = "v0.5.6", default-features = false, features = ["tract", "default-model"], optional = true }
+ndarray = { version = "0.15", optional = true }
+
+[features]
+studio = ["dep:deep_filter", "dep:ndarray"]
+
 [dependencies.windows]
 version = "0.62.2"
 features = [

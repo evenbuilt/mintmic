@@ -21,6 +21,9 @@ public sealed class AppCore
 
     public IVirtualMicDriver Driver { get; }
 
+    /// <summary>Newer versions of MintMic. Goes online only when it is told to look.</summary>
+    public Updates Updates { get; } = new();
+
     /// <summary>Windows' default mic and output, around the virtual mic.</summary>
     public DefaultDevices Defaults { get; }
 
@@ -220,6 +223,13 @@ public sealed class AppCore
     {
         if (Current is not { } mic || mic.Mode == mode) return;
         mic.Mode = mode;
+        Commit();
+    }
+
+    public void SetExtras(Extras extras)
+    {
+        if (Settings.Extras == extras) return;
+        Settings.Extras = extras;
         Commit();
     }
 

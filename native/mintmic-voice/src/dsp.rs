@@ -1,6 +1,7 @@
 use crate::params::Params;
+use crate::studio::{Echo, Finish, Space};
 
-fn db_to_lin(db: f32) -> f32 {
+pub(crate) fn db_to_lin(db: f32) -> f32 {
     10f32.powf(db / 20.0)
 }
 
@@ -9,32 +10,34 @@ fn lin_to_db(x: f32) -> f32 {
 }
 
 /// One-pole smoothing factor for a time constant in milliseconds.
-fn pole(ms: f32, fs: f32) -> f32 {
+pub(crate) fn pole(ms: f32, fs: f32) -> f32 {
     (-1.0 / (ms * 0.001 * fs)).exp()
 }
 
 /// The CPU is slow with numbers this small, and nobody can hear them.
-fn flush(x: f32) -> f32 {
+pub(crate) fn flush(x: f32) -> f32 {
     if x.abs() < 1e-15 { 0.0 } else { x }
 }
 
 /// A gain that glides to its target, so no change can click.
 #[derive(Clone, Copy)]
-struct Glide {
-    now: f32,
-    target: f32,
+pub(crate) struct Glide {
+    pub now: f32,
+    pub target: f32,
     k: f32,
 }
 
 impl Glide {
-    fn new(value: f32, ms: f32, fs: f32) -> Self {
+    pub fn new(value: f32, ms: f32, fs: f32) -> Self {
         Glide { now: value, target: value, k: 1.0 - pole(ms, fs) }
     }
 
-    fn next(&mut self) -> f32 {
+    pub fn next(&mut self) -> f32 {
         let d = self.target - self.now;
-        // Land exactly, so a gain of 1 leaves the sound bit for bit as it was.
-        self.now = if d.abs() < 1e-6 { self.target } else { self.now + d * self.k };
+        // Land exactly, so a gain of 1 leaves the sound bit for bit as it was. A slow glide gets too small a step to move
+        // at all just before the end; that counts as there too.
+        let next = self.now + d * self.k;
+        self.now = if d.abs() < 1e-6 || next == self.now { self.target } else { next };
         self.now
     }
 }
@@ -195,7 +198,8 @@ impl DeEsser {
             }
         }
         let d = target - self.gain;
-        self.gain = if d.abs() < 1e-6 { target } else { self.gain + d * if d < 0.0 { self.fast } else { self.slow } };
+        let next = self.gain + d * if d < 0.0 { self.fast } else { self.slow };
+        self.gain = if d.abs() < 1e-6 || next == self.gain { target } else { next };
         self.shelf.next(x, self.gain)
     }
 }
@@ -329,9 +333,12 @@ impl Limiter {
 pub struct Voice {
     fs: f32,
     p: Params,
+    echo: Echo,
     gate: Gate,
     deess: DeEsser,
+    finish: Finish,
     comp: Compressor,
+    space: Space,
     volume: Glide,
     limiter: Limiter,
     ceiling: f32,
@@ -344,9 +351,12 @@ impl Voice {
         let mut v = Voice {
             fs,
             p,
+            echo: Echo::new(fs),
             gate: Gate::new(fs),
             deess: DeEsser::new(fs),
+            finish: Finish::new(fs),
             comp: Compressor::new(fs),
+            space: Space::new(fs),
             volume: Glide::new(1.0, 20.0, fs),
             limiter: Limiter::new(fs),
             ceiling: 1.0,
@@ -355,6 +365,7 @@ impl Voice {
         // Nothing has played yet, so start at the right gains instead of gliding to them.
         v.volume.now = v.volume.target;
         v.comp.makeup.now = v.comp.makeup.target;
+        v.finish.jump();
         v
     }
 
@@ -369,6 +380,8 @@ impl Voice {
         self.comp.makeup.target = if p.comp_on { db_to_lin(p.comp_makeup_db) } else { 1.0 };
         self.volume.target = db_to_lin(p.volume_db);
         self.ceiling = db_to_lin(p.limit_ceiling_db);
+        self.finish.set(&p);
+        self.space.set(&p);
     }
 
     pub fn params(&self) -> Params {
@@ -387,9 +400,13 @@ impl Voice {
     pub fn next(&mut self, x: f32) -> f32 {
         // A broken sample from somewhere else must not poison the filters for good.
         let x = if x.is_finite() { x.clamp(-64.0, 64.0) } else { 0.0 };
-        let y = self.gate.next(x, &self.p);
+        let y = self.echo.next(x, &self.p);
+        let y = self.gate.next(y, &self.p);
         let y = self.deess.next(y, &self.p);
-        let y = self.comp.next(y, &self.p) * self.volume.next();
+        let y = self.finish.before(y, &self.p);
+        let y = self.comp.next(y, &self.p);
+        let y = self.finish.after(y, &self.p);
+        let y = self.space.next(y) * self.volume.next();
         if self.p.limit_on { self.limiter.next(y, self.ceiling) } else { y }
     }
 

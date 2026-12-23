@@ -29,8 +29,9 @@ public partial class DashboardView : LivePage
     public DashboardView(Flow flow) : base(flow)
     {
         InitializeComponent();
-        Modes.ItemsSource = Enum.GetValues<Mode>().Select(m => new ModeCard(m, ModeText.Title(m), ModeText.Blurb(m), Icons.For(m))).ToList();
-        Wire(Warmth, Clarity, Noise, Volume);
+        Modes.ItemsSource = Flow.Settings.Extras.Modes(Mic?.Mode).Select(m => new ModeCard(m, ModeText.Title(m), ModeText.Blurb(m), Icons.For(m))).ToList();
+        if (Modes.Items.Count > 4) Modes.Style = (Style)FindResource("List.SegmentedRows");
+        Wire(Finish, Warmth, Clarity, Noise, Volume);
     }
 
     public override Page Page => Page.Dashboard;
@@ -102,7 +103,7 @@ public partial class DashboardView : LivePage
         Modes.SelectedItem = ((IEnumerable<ModeCard>)Modes.ItemsSource).First(c => c.Mode == mic.Mode);
         bool cleans = Desk.Sound!.Noise.On && mic.NoiseAvailable;
         ModeHint.Text = mic.Mode == Mode.Gaming && cleans ? "For games and voice chat. " + ModeText.DiscordNote : ModeText.Hint(mic.Mode);
-        Fill(Warmth, Clarity, Noise, Volume);
+        Fill(Finish, Warmth, Clarity, Noise, Volume);
 
         ShowLatency(mic);
         Syncing = false;
@@ -111,7 +112,7 @@ public partial class DashboardView : LivePage
     void ShowLatency(MicSettings mic)
     {
         double ms = Flow.Core.Engine is { } engine ? engine.Process.Stats?.DelayMs ?? 0
-            : mic.Enabled && !Flow.Core.Bypassed && Flow.Settings.CurrentMicId is { } id ? mic.Chain(id)!.LatencyMs : 0;
+            : mic.Enabled && !Flow.Core.Bypassed && Flow.Settings.CurrentMicId is { } id ? mic.Chain(id, Flow.Settings.Extras)!.LatencyMs : 0;
         Latency.Text = ms < 0.1 ? "None" : ParamSlider.Text(Math.Round(ms, 1), Unit.Ms);
     }
 
@@ -150,7 +151,7 @@ public partial class DashboardView : LivePage
         }
         if (off || _asking || Flow.Core.Install is not { } install || Output is not { IsHealthy: true }
             || !mic.Enabled || Flow.Core.Bypassed || Flow.Core.Problem is not null
-            || Flow.Settings.CurrentMicId is not { } id || mic.Chain(id) is not { NeedsVoice: true })
+            || Flow.Settings.CurrentMicId is not { } id || mic.Chain(id, Flow.Settings.Extras) is not { NeedsVoice: true })
         {
             _askIn = Settle;
             return;

@@ -1,5 +1,5 @@
 ; MintMic's installer. Built by ..\build-installer.ps1, which passes:
-;   AppVersion, AppDir (where MintMic.exe is), Work (where terms.rtf and privacy.rtf are), Out
+;   AppVersion, AppDir (where MintMic.exe is), Work (where terms.rtf, privacy.rtf and the studio engine are), Out
 ;   WithVbCable   VB-CABLE goes along. Only with VB-Audio's agreement, see README.md in this folder.
 ;   Sign          signs setup and uninstaller with the sign tool called "mintmic"
 ;   Test          a separate copy for trying the installer: other name, no admin, never in the way of the real one
@@ -100,6 +100,9 @@ WizardSelectDir=Where to install
 SelectDirDesc=The suggested folder is fine for almost everyone.
 SelectDirLabel3=MintMic goes into this folder.
 SelectDirBrowseLabel=To pick another one, click Browse.
+WizardSelectComponents=What would you like first?
+SelectComponentsDesc=You can switch everything on and off later.
+SelectComponentsLabel2=The core already has Auto-Tune, noise removal and the studio finish. The rest is up to you. In Gaming, MintMic always runs the light version.
 WizardSelectTasks=Options
 SelectTasksDesc=You can change these later.
 SelectTasksLabel2=What would you like?
@@ -116,6 +119,19 @@ ConfirmUninstall=Remove %1 from this PC?
 UninstalledAll=%1 is gone from this PC.
 UninstalledAndNeedsRestart=%1 is gone. Restart your PC to finish removing the virtual mic. Restart now?
 
+[Types]
+Name: "full"; Description: "Full suite: every mode and effect"
+Name: "core"; Description: "Optimized: just the core, as light as it gets"
+Name: "custom"; Description: "Let me pick"; Flags: iscustom
+
+; The app knows these as "extras", see Core\SetupTasks.cs.
+[Components]
+Name: "main"; Description: "MintMic: Auto-Tune, noise removal, studio finish, four modes"; Types: full core custom; Flags: fixed
+Name: "coach"; Description: "Mic coach: tells you when to move closer or when your room echoes"; Types: full core
+Name: "echo"; Description: "Echo reduction: takes out some of the room"; Types: full
+Name: "studio"; Description: "Studio noise removal: gets more out, uses more of your processor"; Types: full
+Name: "artist"; Description: "Singing and Rap modes, with reverb, delay and doubling"; Types: full
+
 [Tasks]
 #ifdef WithVbCable
 Name: "cable"; Description: "Virtual mic (needed): VB-CABLE by VB-Audio, www.vb-cable.com. It's donationware."; Check: CableMissing
@@ -128,6 +144,7 @@ Name: "startmenu"; Description: "Shortcut in the Start menu"
 ; With the few Windows parts of .NET next to it. Inside the exe they would be unpacked to a folder anyone's program
 ; can write to, and the uninstaller runs MintMic with admin rights.
 Source: "{#AppDir}\*"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{#Work}\mintmic-engine-studio.exe"; DestDir: "{app}"; Flags: ignoreversion; Components: studio
 Source: "..\TERMS.md"; DestDir: "{app}"; DestName: "Terms.txt"; Flags: ignoreversion
 Source: "..\OPEN-SOURCE.md"; DestDir: "{app}"; DestName: "Open source.txt"; Flags: ignoreversion
 Source: "..\LICENSES.txt"; DestDir: "{app}"; DestName: "Licenses.txt"; Flags: ignoreversion
@@ -138,6 +155,10 @@ Source: "{#CableDir}\*"; DestDir: "{app}\VB-CABLE"; Flags: ignoreversion; Tasks:
 #endif
 ; The last file. What has to run comes right after it: Inno decides about a restart as soon as the files are in place.
 Source: "..\PRIVACY.md"; DestDir: "{app}"; DestName: "Privacy.txt"; Flags: ignoreversion; AfterInstall: AfterFiles
+
+[InstallDelete]
+; Not ticked any more.
+Type: files; Name: "{app}\mintmic-engine-studio.exe"; Components: not studio
 
 [Icons]
 Name: "{autodesktop}\{#Name}"; Filename: "{app}\MintMic.exe"; Tasks: desktop
@@ -151,6 +172,12 @@ Root: HKA; Subkey: "Software\Classes\{#ProgId}\DefaultIcon"; ValueType: string; 
 Root: HKA; Subkey: "Software\Classes\{#ProgId}\shell\open\command"; ValueType: string; ValueData: """{app}\MintMic.exe"" ""%1"""
 
 [Run]
+; MintMic started its own update, so it comes back by itself.
+#ifdef Test
+Filename: "{app}\MintMic.exe"; Parameters: "--offscreen"; Flags: nowait runasoriginaluser; Check: IsSelfUpdate
+#else
+Filename: "{app}\MintMic.exe"; Flags: nowait runasoriginaluser; Check: IsSelfUpdate
+#endif
 Filename: "{app}\MintMic.exe"; Description: "Launch MintMic"; Flags: nowait postinstall skipifsilent runasoriginaluser
 
 [Code]
@@ -161,6 +188,7 @@ const
 
 var
   HadStartup, IsUpgrade, OptionsShown, CableRemoved, KeepProfiles: Boolean;
+  HadExtras: String;
 
 function OpenEvent(Access: DWORD; Inherit: BOOL; Name: String): THandle; external 'OpenEventW@kernel32.dll stdcall';
 function SetEvent(Event: THandle): BOOL; external 'SetEvent@kernel32.dll stdcall';
@@ -189,6 +217,16 @@ begin
   end;
 end;
 
+{ MintMic runs its installer with /UPDATE when someone clicks Update in it. Everything stays the way they have it. }
+function IsSelfUpdate: Boolean;
+var
+  I: Integer;
+begin
+  Result := False;
+  for I := 1 to ParamCount do
+    if CompareText(ParamStr(I), '/UPDATE') = 0 then Result := True;
+end;
+
 function CableMissing: Boolean;
 begin
 #ifdef Test
@@ -215,6 +253,11 @@ begin
   LoadStringFromFile(ExpandConstant('{tmp}\open-source.rtf'), Text);
   CreateOutputMsgMemoPage(wpInfoBefore, 'Open source', 'What is open in MintMic, and whose work is inside.', 'Every license is installed as Licenses.txt.', Text);
   IsUpgrade := WizardForm.PrevAppDir <> '';
+  { What was ticked last time. Copies from before there was anything to tick had the core, and an update keeps it at that. }
+  if IsUpgrade and not RegQueryStringValue(HKA, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\' + ExpandConstant('{#emit SetupSetting("AppId")}') + '_is1', 'Inno Setup: Selected Components', HadExtras) then begin
+    WizardForm.TypesCombo.ItemIndex := 1;
+    WizardForm.TypesCombo.OnChange(WizardForm.TypesCombo);
+  end;
 #ifdef Test
   WizardForm.Position := poDesigned;
   WizardForm.Left := -20000;
@@ -257,16 +300,31 @@ begin
   if not QuitMintMic then Result := 'MintMic is still running. Quit it from its icon near the clock, then try again.';
 end;
 
+function Extras: String;
+begin
+  { Unchanged since the last time, so whatever was switched in MintMic since then counts. }
+  if IsUpgrade and (IsSelfUpdate or (WizardSelectedComponents(False) = HadExtras)) then begin
+    Result := 'keep';
+    exit;
+  end;
+  Result := '';
+  if WizardIsComponentSelected('coach') then Result := Result + ',coach';
+  if WizardIsComponentSelected('echo') then Result := Result + ',echo';
+  if WizardIsComponentSelected('studio') then Result := Result + ',studio';
+  if WizardIsComponentSelected('artist') then Result := Result + ',artist';
+  if Result = '' then Result := 'none' else Delete(Result, 1, 1);
+end;
+
 procedure AfterFiles;
 var
   Code: Integer;
   Startup: String;
 begin
-  if IsUpgrade and (WizardIsTaskSelected('startup') = HadStartup) then Startup := 'keep'
+  if IsUpgrade and (IsSelfUpdate or (WizardIsTaskSelected('startup') = HadStartup)) then Startup := 'keep'
   else if WizardIsTaskSelected('startup') then Startup := 'on'
   else Startup := 'off';
   { Before the driver: MintMic takes down which mic and headphones Windows uses now, to put them back later. }
-  ExecAsOriginalUser(ExpandConstant('{app}\MintMic.exe'), '--installed startup=' + Startup, '', SW_HIDE, ewWaitUntilTerminated, Code);
+  ExecAsOriginalUser(ExpandConstant('{app}\MintMic.exe'), '--installed startup=' + Startup + ' extras=' + Extras, '', SW_HIDE, ewWaitUntilTerminated, Code);
 #ifdef WithVbCable
   if not WizardIsTaskSelected('cable') then exit;
   WizardForm.StatusLabel.Caption := 'Adding the virtual mic...';

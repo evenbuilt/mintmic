@@ -6,6 +6,7 @@
 //! Rules for the audio thread: no allocation, no locks, no files, no waiting for anything but audio.
 
 pub mod chain;
+pub mod deep;
 pub mod drift;
 pub mod mailbox;
 pub mod session;

@@ -165,7 +165,8 @@
 
           <Border Style="{StaticResource Panel.Card}" Margin="0,12,0,0" Padding="20,14,20,6">
             <StackPanel>
-              <ui:ParamSlider x:Name="Warmth" Label="Warmth" Unit="Signed" Min="-6" Max="6" Step="0.5" />
+              <ui:ParamSlider x:Name="Finish" Label="Studio finish" Min="0" Max="100" Step="5" ToolTip="Keeps your voice at one level and takes out mud and sharp edges. From natural to broadcast." />
+              <ui:ParamSlider x:Name="Warmth" Label="Warmth" Unit="Signed" Min="-6" Max="6" Step="0.5" Margin="0,8,0,0" />
               <ui:ParamSlider x:Name="Clarity" Label="Clarity" Unit="Signed" Min="-6" Max="6" Step="0.5" Margin="0,8,0,0" />
               <ui:ParamSlider x:Name="Noise" Label="Noise removal" Min="0" Max="3" Step="1" Steps="True" Margin="0,8,0,0" />
               <ui:ParamSlider x:Name="Volume" Label="Volume" Unit="SignedDb" Min="-12" Max="12" Step="0.5" Margin="0,8,0,0" />

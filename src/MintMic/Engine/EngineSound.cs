@@ -16,7 +16,8 @@ public static class EngineSound
         var s = new StringBuilder("on");
         // The same order as everywhere: rumble and hum before noise removal, tone after it.
         foreach (var b in chain.Bands) s.Append(Cleans(b) ? " clean=" : " tone=").Append(Band(b));
-        if (chain.Noise is { } n)
+        if (chain is { Studio: true, StudioNoiseDb: { } limit }) s.Append(" deep=").Append(Num(limit));
+        else if (chain.Noise is { } n)
             // The engine hears a word 10 ms before it plays it, so it needs no extra delay to keep its start.
             s.Append(" noise=").Append(Num(n.VadThreshold)).Append(':').Append(n.GracePeriod).Append(':').Append(Num(n.Mix));
         if (chain.Before is { DoesNothing: false } before) s.Append(" gate=").Append(Convert.ToHexString(VoicePlugin.Chunk(before)));

@@ -5,6 +5,7 @@ using MintMic.Apo;
 using MintMic.Audio;
 using MintMic.Core;
 using MintMic.Diagnostics;
+using MintMic.Engine;
 using static MintMic.Tests.Synth;
 
 namespace MintMic.Tests;
@@ -33,13 +34,64 @@ public class SoundTests
     }
 
     [Fact]
-    public void New_stages_wait_to_be_switched_on_and_the_limiter_is_always_ready()
+    public void A_tuning_comes_finished_and_the_gate_waits()
     {
         var s = Sound.FromTuning(Room, Mode.Gaming);
-        Assert.False(s.Gate.On || s.DeEsser.On || s.Compressor.On);
-        Assert.True(s.Limiter.On);
+        Assert.False(s.Gate.On || s.Effects.On);
+        Assert.True(s.Limiter.On && s.Finish.On && s.DeEsser.On && s.Compressor.On);
+        // The finish hands the voice over as loud as it came. The compressor must not add to that.
+        Assert.Equal(0, s.Compressor.MakeupDb);
+        Assert.InRange(s.DeEsser.Amount, 20, 75);
         Assert.InRange(s.Gate.ThresholdDb, Room.NoiseFloorDb, Room.SpeechDb - 10);
         Assert.Equal(60, s.Hum.BaseHz);
+    }
+
+    [Fact]
+    public void The_finish_slider_moves_everything_that_belongs_to_it_and_zero_is_without()
+    {
+        var s = Sound.FromTuning(Room, Mode.Podcast);
+        var off = s.WithFinish(0);
+        Assert.False(off.Finish.On || off.Compressor.On || off.DeEsser.On);
+        Assert.Equal(s.Eq, off.Eq);
+        Assert.Equal(s, off.WithFinish(s.Finish.Amount));
+        Assert.True(s.WithFinish(100).Compressor.Ratio > s.WithFinish(10).Compressor.Ratio);
+        // Switched off by hand, it stays off while the slider moves.
+        var byHand = s.Switch(StageKind.DeEsser, false).WithFinish(80);
+        Assert.False(byHand.DeEsser.On);
+        Assert.Equal(off, s.WithFinish(double.NaN));
+    }
+
+    [Fact]
+    public void Extras_only_run_where_they_were_asked_for()
+    {
+        var s = Sound.FromTuning(Room, Mode.Streaming) with { Echo = new(true, 60), Noise = new(true, NoiseLevel.High) };
+        MicChain For(Mode mode, Extras? extras) => MicChain.For("mic", "Mic", s, mode, true, extras);
+        var core = For(Mode.Streaming, new());
+        Assert.False(core.Studio);
+        Assert.Null(core.StudioNoiseDb);
+        Assert.True(core.Before!.DoesNothing);
+
+        var full = For(Mode.Streaming, Extras.Full);
+        Assert.True(full.Studio);
+        Assert.Equal(100, full.StudioNoiseDb);
+        Assert.False(full.Before!.DoesNothing);
+        Assert.Contains(" deep=100 ", EngineSound.For(full));
+        Assert.DoesNotContain(" noise=", EngineSound.For(full));
+
+        // A game never shares the processor with the big network, whatever is ticked.
+        var game = For(Mode.Gaming, Extras.Full);
+        Assert.False(game.Studio);
+        Assert.Contains(" noise=", EngineSound.For(game));
+    }
+
+    [Fact]
+    public void Artist_modes_are_offered_with_the_extra_or_while_in_use()
+    {
+        Assert.Equal(4, new Extras().Modes().Count());
+        Assert.Contains(Mode.Rap, new Extras().Modes(Mode.Rap));
+        Assert.Equal(6, Extras.Full.Modes().Count());
+        Assert.False(Sound.FromTuning(Room, Mode.Singing).Noise.On);
+        Assert.True(Sound.FromTuning(Room, Mode.Singing).Effects.On);
     }
 
     [Fact]
@@ -55,12 +107,16 @@ public class SoundTests
                 Gate = new(true, Wild(), Wild()),
                 Eq = new(true, Enumerable.Range(0, 30).Select(_ => new EqPoint((EqShape)rng.Next(-3, 9), Wild(), Wild(), Wild())).ToList()),
                 DeEsser = new(true, Wild(), Wild()), Compressor = new(true, Wild(), Wild(), Wild(), Wild(), Wild()), Limiter = new(true, Wild()),
+                Echo = new(true, Wild()), Finish = new(true, Wild()), Effects = new(true, Wild(), Wild(), Wild(), Wild()),
                 LevelDb = Wild(), VolumeDb = Wild(), Warmth = Wild(), Clarity = Wild(),
             }.Clean();
             Assert.Equal(s, s.Clean());
             Assert.Equal(Sound.MaxPoints, s.Eq.Points.Count);
             Assert.InRange(s.HighPass.Hz, 20, 300);
             Assert.InRange(s.Limiter.CeilingDb, -12, 0);
+            Assert.InRange(s.Echo.Amount, 0, 100);
+            Assert.InRange(s.Finish.Amount, 0, 100);
+            Assert.InRange(s.Effects.DelayMs, 40, 800);
             Assert.InRange(s.VolumeDb, -Sound.VolumeRange, Sound.VolumeRange);
             Assert.All(s.AllBands, b => Assert.True(double.IsFinite(b.FreqHz + b.GainDb + b.Q)));
             // And every line of it is something Equalizer APO reads back as meant.
@@ -98,10 +154,12 @@ public class SoundTests
     [Fact]
     public void Voice_settings_are_written_the_way_the_plugin_reads_them()
     {
-        var chunk = VoicePlugin.Chunk(new(new(true, -45, 300), new(true, 70, 7000), new(true, -20, 4, 5, 120, 6), 3, new(true, -2)));
-        Assert.Equal("MMV1"u8.ToArray(), chunk[..4]);
-        var values = Enumerable.Range(0, 15).Select(i => BinaryPrimitives.ReadSingleLittleEndian(chunk.AsSpan(4 + i * 4))).ToArray();
-        Assert.Equal(new[] { 1, -45, 300, 1, 0.7f, 7000, 1, -20, 4, 5, 120, 6, 3, 1, -2 }, values);
+        var chunk = VoicePlugin.Chunk(new(new(true, -45, 300), new(true, 70, 7000), new(true, -20, 4, 5, 120, 6), 3, new(true, -2),
+            new(true, 60), new(true, 40), new(true, 20, 30, 450, 10)) { TargetDb = -22, Style = VoiceStyle.Rap });
+        Assert.Equal("MMV2"u8.ToArray(), chunk[..4]);
+        Assert.Equal(4 + 25 * 4, chunk.Length);
+        var values = Enumerable.Range(0, 25).Select(i => BinaryPrimitives.ReadSingleLittleEndian(chunk.AsSpan(4 + i * 4))).ToArray();
+        Assert.Equal(new[] { 1, -45, 300, 1, 0.7f, 7000, 1, -20, 4, 5, 120, 6, 3, 1, -2, 1, 0.6f, 1, 0.4f, -22, 2, 0.2f, 0.3f, 450, 0.1f }, values);
     }
 
     [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode, EntryPoint = "LoadLibraryW")]

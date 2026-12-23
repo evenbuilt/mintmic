@@ -38,8 +38,20 @@ public sealed record CompressorStage(bool On, double ThresholdDb, double Ratio, 
 
 public sealed record LimiterStage(bool On, double CeilingDb);
 
-/// <summary>The stages, for lists and resets.</summary>
-public enum StageKind { HighPass, Hum, Noise, Gate, Eq, DeEsser, Compressor, Limiter }
+/// <summary>Pulls down what a room sends back after each word. Amount in percent.</summary>
+public sealed record EchoStage(bool On, double Amount);
+
+/// <summary>
+/// What a sound engineer does last: one steady level, mud and harshness taken out when they show up, a little colour.
+/// 0 is natural, 100 is broadcast. It never makes the voice louder than the mode asks for.
+/// </summary>
+public sealed record FinishStage(bool On, double Amount);
+
+/// <summary>Reverb, delay and doubling for artists, each in percent. 0 leaves that one out.</summary>
+public sealed record EffectsStage(bool On, double Reverb, double Delay, double DelayMs, double Double);
+
+/// <summary>The stages in the order they run, for lists and resets.</summary>
+public enum StageKind { HighPass, Hum, Noise, Echo, Gate, Eq, DeEsser, Finish, Compressor, Effects, Limiter }
 
 /// <summary>
 /// One complete sound: every stage plus the four simple sliders. Immutable, so undo is just keeping the old one.
@@ -56,6 +68,15 @@ public sealed record Sound
     public required CompressorStage Compressor { get; init; }
     public required LimiterStage Limiter { get; init; }
 
+    // Newer than some saved sounds. Off, so those keep sounding the way they did.
+    public EchoStage Echo { get; init; } = NoEcho;
+    public FinishStage Finish { get; init; } = NoFinish;
+    public EffectsStage Effects { get; init; } = NoEffects;
+
+    public static readonly EchoStage NoEcho = new(false, 50);
+    public static readonly FinishStage NoFinish = new(false, 50);
+    public static readonly EffectsStage NoEffects = new(false, 20, 0, 300, 0);
+
     /// <summary>What tuning found this mic needs to reach a healthy level.</summary>
     public double LevelDb { get; init; }
     /// <summary>The Volume slider, on top of <see cref="LevelDb"/>.</summary>
@@ -71,8 +92,8 @@ public sealed record Sound
     // ---------------------------------------------------------------- from a tuning
 
     /// <summary>
-    /// The sound a tuning asks for. Gate, de-esser and compressor start off, set to values that suit this voice
-    /// and room, so switching one on is all it takes. The limiter is on: it only acts when something would clip.
+    /// The sound a tuning asks for. The studio finish is on, with the de-esser and compressor set for this voice. The gate
+    /// waits, set to suit the room, so switching it on is all it takes. The limiter only acts when something would clip.
     /// </summary>
     public static Sound FromTuning(Measurements m, Mode mode)
     {
@@ -86,7 +107,7 @@ public sealed record Sound
                 _ => EqShape.Bell,
             }, b.FreqHz, b.GainDb, b.Q)).ToList();
         bool cleans = r.Noise != NoiseLevel.Off;
-        double voice = r.ExpectedSpeechDb;
+        var target = ModeTarget.For(mode);
         return new Sound
         {
             HighPass = new(true, highPass.FreqHz),
@@ -95,16 +116,52 @@ public sealed record Sound
             // Above the room, but always well under the voice.
             Gate = new(false, Math.Round(Math.Min(m.NoiseFloorDb + 10, m.SpeechDb - 14)), 250),
             Eq = new(true, points),
-            DeEsser = new(false, 50, 6500),
-            Compressor = new(false, Math.Round(voice - 4), 3, 10, 150, 3),
+            DeEsser = new(false, Sibilance(m), 6500),
+            // The finish brings the voice to the mode's level first, so that's what this is measured from.
+            Compressor = new(false, target.TargetSpeechDb - 4, 3, 10, 150, 3),
             Limiter = new(true, -1),
+            Echo = Room(m),
+            Effects = target.Effects,
             LevelDb = r.PreampDb,
-        }.Clean();
+        }.WithFinish(target.Finish).Clean();
+    }
+
+    /// <summary>How far to soften S sounds: more the more this voice and mic have above an average voice.</summary>
+    static double Sibilance(Measurements m)
+    {
+        int band = Array.IndexOf(ModeTarget.Bands, 6300.0);
+        double over = band < m.VoiceRelativeDb.Length && double.IsFinite(m.VoiceRelativeDb[band]) ? m.VoiceRelativeDb[band] - ModeTarget.Neutral[band] : 0;
+        return Math.Round(Math.Clamp(35 + 5 * over, 20, 75) / 5) * 5;
+    }
+
+    static EchoStage Room(Measurements m) => m.EchoMs is > EchoFromMs
+        ? new(true, Math.Round(Math.Clamp(40 + (m.EchoMs.Value - EchoFromMs) / 8, 40, 90) / 5) * 5) : NoEcho;
+
+    /// <summary>A room that rings longer than this is heard as echo.</summary>
+    public const double EchoFromMs = 400;
+
+    /// <summary>
+    /// Moves the finish, and the compressor with it. At 0 the finish, compressor and de-esser are off, which is the sound
+    /// without any of it. Switching it on brings all three; while it's on, one switched off by hand stays off.
+    /// </summary>
+    public Sound WithFinish(double amount)
+    {
+        if (!(amount > 0))
+            return this with { Finish = Finish with { On = false }, Compressor = Compressor with { On = false }, DeEsser = DeEsser with { On = false } };
+        amount = Math.Min(amount, 100);
+        bool starts = !Finish.On;
+        return this with
+        {
+            Finish = new(true, amount),
+            // The finish gives back the loudness this takes.
+            Compressor = Compressor with { On = Compressor.On || starts, Ratio = Math.Round(1.5 + amount / 50, 1), MakeupDb = 0 },
+            DeEsser = DeEsser with { On = DeEsser.On || starts },
+        };
     }
 
     /// <summary>
     /// This sound's style on another voice. What depends on the mic, the voice and the room comes from that voice's own
-    /// measurements: tone correction, rumble, hum, level, and where the gate and compressor start. The rest is style and stays.
+    /// measurements: tone correction, rumble, hum, echo, level, and where the gate and compressor start. The rest is style and stays.
     /// </summary>
     public Sound FittedTo(Measurements m, Mode mode)
     {
@@ -112,7 +169,7 @@ public sealed record Sound
         return (this with
         {
             HighPass = own.HighPass, Hum = own.Hum, Eq = own.Eq, LevelDb = own.LevelDb,
-            Gate = Gate with { ThresholdDb = own.Gate.ThresholdDb },
+            Echo = own.Echo, Gate = Gate with { ThresholdDb = own.Gate.ThresholdDb },
             Compressor = Compressor with { ThresholdDb = own.Compressor.ThresholdDb },
         }).Clean();
     }
@@ -139,6 +196,9 @@ public sealed record Sound
             Compressor = new(Compressor.On, In(Compressor.ThresholdDb, -50, 0, -24), In(Compressor.Ratio, 1, 10, 3),
                 In(Compressor.AttackMs, 1, 100, 10), In(Compressor.ReleaseMs, 30, 1000, 150), In(Compressor.MakeupDb, 0, 18, 0)),
             Limiter = new(Limiter.On, In(Limiter.CeilingDb, -12, 0, -1)),
+            Echo = new(Echo.On, In(Echo.Amount, 0, 100, 50)),
+            Finish = new(Finish.On, In(Finish.Amount, 0, 100, 50)),
+            Effects = new(Effects.On, In(Effects.Reverb, 0, 100, 0), In(Effects.Delay, 0, 100, 0), In(Effects.DelayMs, 40, 800, 300), In(Effects.Double, 0, 100, 0)),
             LevelDb = In(LevelDb, -12, Tuner.MaxPreampDb, 0),
             VolumeDb = In(VolumeDb, -VolumeRange, VolumeRange, 0),
             Warmth = In(Warmth, -ToneRange, ToneRange, 0),
@@ -157,6 +217,9 @@ public sealed record Sound
         StageKind.Eq => Eq.On,
         StageKind.DeEsser => DeEsser.On,
         StageKind.Compressor => Compressor.On,
+        StageKind.Echo => Echo.On,
+        StageKind.Finish => Finish.On,
+        StageKind.Effects => Effects.On,
         _ => Limiter.On,
     };
 
@@ -169,6 +232,9 @@ public sealed record Sound
         StageKind.Eq => this with { Eq = Eq with { On = on } },
         StageKind.DeEsser => this with { DeEsser = DeEsser with { On = on } },
         StageKind.Compressor => this with { Compressor = Compressor with { On = on } },
+        StageKind.Echo => this with { Echo = Echo with { On = on } },
+        StageKind.Finish => this with { Finish = Finish with { On = on } },
+        StageKind.Effects => this with { Effects = Effects with { On = on } },
         _ => this with { Limiter = Limiter with { On = on } },
     };
 
@@ -182,6 +248,9 @@ public sealed record Sound
         StageKind.Eq => this with { Eq = from.Eq },
         StageKind.DeEsser => this with { DeEsser = from.DeEsser },
         StageKind.Compressor => this with { Compressor = from.Compressor },
+        StageKind.Echo => this with { Echo = from.Echo },
+        StageKind.Finish => this with { Finish = from.Finish },
+        StageKind.Effects => this with { Effects = from.Effects },
         _ => this with { Limiter = from.Limiter },
     };
 

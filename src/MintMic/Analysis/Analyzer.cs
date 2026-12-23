@@ -31,6 +31,8 @@ public sealed record Measurements
     public HumInfo? Hum { get; init; }
     public bool Clicks { get; init; }
     public bool SteadyNoise { get; init; }
+    /// <summary>How long the room rings: the time to fall by 60 dB. Null when the take doesn't show it.</summary>
+    public double? EchoMs { get; init; }
 }
 
 /// <summary>Turns a noise recording and a speech recording into <see cref="Measurements"/>.</summary>
@@ -143,7 +145,43 @@ public static class Analyzer
             Hum = hum,
             Clicks = clicks,
             SteadyNoise = steady,
+            EchoMs = Echo(s, sampleRate, noiseFloor, speechDb),
         };
+    }
+
+    /// <summary>
+    /// How long the room rings, from the ends of words. A word can end slowly by itself, but in a room nothing ends faster
+    /// than the room does. So the fastest endings tell, and in a dry room some are always fast.
+    /// </summary>
+    static double? Echo(float[] x, int sampleRate, double noiseFloor, double speechDb)
+    {
+        const double Step = 0.01, Skip = 5, MinDrop = 12, MaxDrop = 30, Bounce = 4;
+        const int Endings = 5;
+        // The voice's middle, where rooms ring and mics don't rumble.
+        var low = Biquad.HighPass(sampleRate, 300, 0.707);
+        var high = Biquad.LowPass(sampleRate, 4000, 0.707);
+        var mid = new float[x.Length];
+        for (int i = 0; i < x.Length; i++) mid[i] = high.Process(low.Process(x[i]));
+        var level = FrameLevels(mid, Math.Max(1, (int)(sampleRate * Step)));
+        double loud = Percentile(level.Where(l => l > noiseFloor + 6).ToArray(), 0.9), floor = Math.Max(noiseFloor + 6, loud - 45);
+        var times = new List<double>();
+        for (int i = 1; i < level.Length - 1; i++)
+        {
+            if (level[i] < loud - 12 || level[i + 1] >= level[i]) continue;
+            // Down to where the next word starts or the noise does. Echoes make the way down bumpy, so a small rise isn't the end.
+            double lowest = level[i];
+            int at = i;
+            for (int k = i + 1; k < level.Length && level[k] < lowest + Bounce && level[k] > floor && level[i] - lowest < MaxDrop; k++)
+                if (level[k] < lowest) (lowest, at) = (level[k], k);
+            // The first bit is the voice itself stopping, not the room.
+            int from = i;
+            while (from < at && level[from] > level[i] - Skip) from++;
+            double drop = level[from] - lowest;
+            if (drop < MinDrop || at - from < 4) continue;
+            times.Add((at - from) * Step * 1000 * 60 / drop);
+            i = at;
+        }
+        return times.Count < Endings ? null : Math.Round(Percentile(times.ToArray(), 0.25) / 10) * 10;
     }
 
     /// <summary>Removes DC and sub-sonic drift so they don't skew levels.</summary>

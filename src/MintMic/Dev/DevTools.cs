@@ -136,11 +136,11 @@ internal static class DevTools
         {
             "detect-idle", "detect-scanning", "detect-found", "detect-choosing", "detect-blocked", "detect-nomic", "detect-silent",
             "setup-virtualmic", "setup-found", "setup-checking", "connect-waiting", "connect-arrived", "connect-obs", "connect-windows", "connect-trouble",
-            "choose", "choose-pressed", "listen-quiet", "listen-read", "listen-unplugged", "listen-interrupted",
-            "tune-progress", "tune-done", "tune-clipping", "reveal", "reveal-playing",
-            "dashboard", "dashboard-muted", "dashboard-before", "dashboard-notice", "dashboard-blocked", "dashboard-restarted", "dashboard-clipping",
+            "choose", "choose-streaming", "choose-artist", "choose-pressed", "listen-quiet", "listen-read", "listen-unplugged", "listen-interrupted",
+            "tune-progress", "tune-done", "tune-clipping", "tune-coach", "reveal", "reveal-playing",
+            "dashboard", "dashboard-muted", "dashboard-before", "dashboard-notice", "dashboard-blocked", "dashboard-restarted", "dashboard-clipping", "dashboard-artist",
             "sound-simple", "sound-tested", "sound-highpass", "sound-hum", "sound-noise", "sound-gate", "sound-eq", "sound-deesser",
-            "sound-compressor", "sound-limiter", "profiles", "profiles-empty", "profiles-fields", "profiles-other", "profiles-tuned", "profiles-import", "settings", "settings-engine", "settings-capturing", "removed",
+            "sound-compressor", "sound-limiter", "sound-echo", "sound-finish", "sound-effects", "profiles", "profiles-empty", "profiles-fields", "profiles-other", "profiles-tuned", "profiles-import", "settings", "settings-engine", "settings-update", "settings-loading", "settings-capturing", "removed",
 #if COMMUNITY
             "community", "community-empty", "community-used", "community-share",
 #endif
@@ -174,6 +174,7 @@ internal static class DevTools
                 continue;
             }
             flow.DemoState(mic, session, Mode.Gaming);
+            core.Settings.Extras = state is "artist" or "effects" or "echo" ? Extras.Full : new();
             window.RingView.DemoProgress(double.NaN);
             switch (screen)
             {
@@ -201,7 +202,7 @@ internal static class DevTools
                 case "choose":
                     var choose = new ChooseView(flow);
                     window.StageScreen(choose);
-                    choose.Demo(Mode.Gaming);
+                    choose.Demo(state switch { "streaming" => Mode.Streaming, "artist" => Mode.Rap, _ => Mode.Gaming }, studio: state != "");
                     if (state == "pressed") Press(choose);
                     break;
                 case "listen":
@@ -213,6 +214,7 @@ internal static class DevTools
                     var tune = new TuneView(flow);
                     window.StageScreen(tune);
                     if (state == "clipping") tune.Demo(result with { Issue = GainIssue.Clipping }, 1, 0, true);
+                    else if (state == "coach") tune.Demo(result, -1, 0, true);
                     else tune.Demo(result, state == "done" ? 1 : 0.55, state == "done" ? 5 : 2, state == "done");
                     break;
                 case "reveal":

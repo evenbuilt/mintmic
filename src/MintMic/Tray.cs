@@ -41,6 +41,9 @@ public sealed class Tray : IDisposable
         _icon.Tell("Your mic was silent for a moment", "MintMic's sound engine stopped, so MintMic is starting it again.");
     });
 
+    public void TellUpdate(Update update) =>
+        _icon.Tell($"MintMic {update.Version} is ready", "Click Update in MintMic's settings to get it.", warning: false);
+
     void OnChanged() => Application.Current.Dispatcher.BeginInvoke(Refresh);
 
     public void Refresh()
@@ -99,7 +102,7 @@ public sealed class Tray : IDisposable
         {
             menu.Items.Add(Item("MintMic sound", () => core.SetEnabled(!mic!.Enabled), check: mic!.Enabled));
             var modes = new MenuItem { Header = "Mode" };
-            foreach (var m in Enum.GetValues<Mode>())
+            foreach (var m in core.Settings.Extras.Modes(mic.Mode))
             {
                 var mode = m;
                 modes.Items.Add(Item(ModeText.Long(mode), () => core.SetMode(mode), check: mic.Mode == mode));
@@ -107,6 +110,7 @@ public sealed class Tray : IDisposable
             menu.Items.Add(modes);
         }
         if (muted is not null || tuned) menu.Items.Add(new Separator());
+        if (core.Updates is { State: UpdateState.Found, Found: { } update } && Updates.Installed) menu.Items.Add(Item($"Update to {update.Version}", () => _ = core.Updates.InstallAsync()));
         menu.Items.Add(Item("Quit", quit));
         return menu;
     }

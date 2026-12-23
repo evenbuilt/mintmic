@@ -25,6 +25,9 @@ public class ScreenBase : UserControl, IScreen
 
     protected ScreenBase(Flow flow) => Flow = flow;
 
+    /// <summary>This step needs more than the usual narrow column.</summary>
+    public virtual bool IsWide => false;
+
     /// <summary>Moves the ring and resizes the space reserved for it (a Border named RingSpace).</summary>
     protected void MoveRing(Place place, RingMode mode, Geometry glyph, Tone tone = Tone.Dim)
     {

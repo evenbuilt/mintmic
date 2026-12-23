@@ -129,7 +129,34 @@ public sealed class MicSettings
     /// <summary>Noise removal only works at 48 kHz.</summary>
     [JsonIgnore] public bool NoiseAvailable => Measurements?.SampleRate == RnNoise.RequiredSampleRate;
 
-    public MicChain? Chain(string id) => SoundFor(Mode) is { } s ? MicChain.For(id, Name, s, Mode, NoiseAvailable) : null;
+    public MicChain? Chain(string id, Extras? extras = null) => SoundFor(Mode) is { } s ? MicChain.For(id, Name, s, Mode, NoiseAvailable, extras) : null;
+}
+
+/// <summary>
+/// What someone wants on top of the core, chosen in the installer and changed in Settings. The core is the tuning, the
+/// studio finish and ordinary noise removal, and is made to stay light.
+/// </summary>
+public sealed record Extras
+{
+    /// <summary>Advice about distance, echo and noise while tuning. Costs nothing afterwards, so it's part of the core.</summary>
+    public bool MicCoach { get; init; } = true;
+    public bool EchoReduction { get; init; }
+    public bool StudioNoise { get; init; }
+    /// <summary>Singing and Rap, and the effects.</summary>
+    public bool ArtistModes { get; init; }
+
+    public static Extras Full { get; } = new() { EchoReduction = true, StudioNoise = true, ArtistModes = true };
+
+    /// <summary>The modes to offer. One that is in use is always there.</summary>
+    public IEnumerable<Mode> Modes(Mode? inUse = null) => Enum.GetValues<Mode>().Where(m => ArtistModes || !ModeTarget.IsArtist(m) || m == inUse);
+
+    /// <summary>The stages to show. One that this sound uses is always there.</summary>
+    public bool Shows(StageKind stage, Sound? sound) => stage switch
+    {
+        StageKind.Echo => EchoReduction,
+        StageKind.Effects => ArtistModes || sound?.Effects.On == true,
+        _ => true,
+    };
 }
 
 public enum Theme { Dark, Light }
@@ -162,6 +189,12 @@ public sealed class AppSettings
     public DefaultsBefore? DefaultsBefore { get; set; }
     /// <summary>The name new profiles are signed with.</summary>
     public string Creator { get; set; } = "";
+    public Extras Extras { get; set; } = new();
+    /// <summary>Ask once a day whether there's a newer MintMic. Installing it is always the person's own click.</summary>
+    public bool LookForUpdates { get; set; } = true;
+    public DateTimeOffset? UpdatesLookedAt { get; set; }
+    /// <summary>The last version the tray told about. Once is enough.</summary>
+    public string? UpdateTold { get; set; }
 
     [JsonIgnore] public MicSettings? Current => CurrentMicId is not null && Mics.TryGetValue(CurrentMicId, out var m) ? m : null;
 
@@ -277,6 +310,7 @@ public sealed class SettingsStore
             try { return s?.Clean(); }
             catch (NullReferenceException) { return null; }
         }
+        settings.Extras ??= new();
         settings.Profiles.RemoveAll(p => p is null || (p.Sound = Safe(p.Sound)) is null || string.IsNullOrWhiteSpace(p.Name));
         foreach (var p in settings.Profiles)
         {

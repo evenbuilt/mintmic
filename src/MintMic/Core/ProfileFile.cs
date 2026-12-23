@@ -21,13 +21,21 @@ public sealed class ProfileFileException(string message, Exception? inner = null
 public static class ProfileFile
 {
     public const string Extension = ".mintmic", Format = "mintmic-profile";
-    public const int Version = 1, MaxBytes = 32 * 1024;
+    /// <summary>
+    /// 1 is what every MintMic can read. 2 adds echo reduction, the finish, effects and the artist modes, and is only
+    /// written for sounds that use them.
+    /// </summary>
+    public const int Version = 2, FirstVersion = 1, MaxBytes = 32 * 1024;
     public const int MaxCreator = 40, MaxDescription = 500, MaxMic = 60;
 
-    sealed record Body(string Format, int Version, string Name, string Creator, string Description, string Mic, Mode Mode, SoundBody Sound);
+    sealed record Body<T>(string Format, int Version, string Name, string Creator, string Description, string Mic, Mode Mode, T Sound) where T : SoundBody;
 
-    sealed record SoundBody(double LevelDb, HighPassStage HighPass, HumStage Hum, NoiseStage Noise, GateStage Gate, EqStage Eq, double Warmth, double Clarity,
+    record SoundBody(double LevelDb, HighPassStage HighPass, HumStage Hum, NoiseStage Noise, GateStage Gate, EqStage Eq, double Warmth, double Clarity,
         DeEsserStage DeEsser, CompressorStage Compressor, double VolumeDb, LimiterStage Limiter);
+
+    sealed record SoundBody2(double LevelDb, HighPassStage HighPass, HumStage Hum, NoiseStage Noise, GateStage Gate, EqStage Eq, double Warmth, double Clarity,
+        DeEsserStage DeEsser, CompressorStage Compressor, double VolumeDb, LimiterStage Limiter, EchoStage Echo, FinishStage Finish, EffectsStage Effects)
+        : SoundBody(LevelDb, HighPass, Hum, Noise, Gate, Eq, Warmth, Clarity, DeEsser, Compressor, VolumeDb, Limiter);
 
     static readonly JsonSerializerOptions Json = new()
     {
@@ -47,9 +55,12 @@ public static class ProfileFile
     public static byte[] Write(SharedProfile p)
     {
         var s = p.Sound.Clean();
-        return JsonSerializer.SerializeToUtf8Bytes(new Body(Format, Version, Clean(p.Name, Profile.MaxName), Clean(p.Creator, MaxCreator),
-            Clean(p.Description, MaxDescription, lines: true), Clean(p.Mic, MaxMic), p.Mode,
-            new SoundBody(s.LevelDb, s.HighPass, s.Hum, s.Noise, s.Gate, s.Eq, s.Warmth, s.Clarity, s.DeEsser, s.Compressor, s.VolumeDb, s.Limiter)), Json);
+        byte[] Body<T>(int version, T sound) where T : SoundBody => JsonSerializer.SerializeToUtf8Bytes(new Body<T>(Format, version, Clean(p.Name, Profile.MaxName), Clean(p.Creator, MaxCreator),
+            Clean(p.Description, MaxDescription, lines: true), Clean(p.Mic, MaxMic), p.Mode, sound), Json);
+        // What's off changes nothing, so its numbers aren't worth keeping older versions out for.
+        return ModeTarget.IsArtist(p.Mode) || s.Echo.On || s.Finish.On || s.Effects.On
+            ? Body(Version, new SoundBody2(s.LevelDb, s.HighPass, s.Hum, s.Noise, s.Gate, s.Eq, s.Warmth, s.Clarity, s.DeEsser, s.Compressor, s.VolumeDb, s.Limiter, s.Echo, s.Finish, s.Effects))
+            : Body(FirstVersion, new SoundBody(s.LevelDb, s.HighPass, s.Hum, s.Noise, s.Gate, s.Eq, s.Warmth, s.Clarity, s.DeEsser, s.Compressor, s.VolumeDb, s.Limiter));
     }
 
     /// <summary>A file name for it that is safe everywhere.</summary>
@@ -89,25 +100,34 @@ public static class ProfileFile
     {
         if (data.Length > MaxBytes) throw new ProfileFileException("This file is too big to be a MintMic profile.");
         if (data.StartsWith("\uFEFF"u8)) data = data[3..];
-        Body b;
+        Body<SoundBody> b;
         try
         {
             var bytes = data.ToArray();
+            int version = 0;
             using (var doc = JsonDocument.Parse(bytes, new JsonDocumentOptions { MaxDepth = 8 }))
             {
                 var root = doc.RootElement;
                 if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("format", out var f) || f.ValueKind != JsonValueKind.String || f.GetString() != Format)
                     throw new ProfileFileException("This isn't a MintMic profile.");
-                if (root.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out int n) && n > Version)
+                if (root.TryGetProperty("version", out var v) && v.ValueKind == JsonValueKind.Number) v.TryGetInt32(out version);
+                if (version > Version)
                     throw new ProfileFileException("This profile was made with a newer MintMic. Update MintMic to use it.");
             }
-            b = JsonSerializer.Deserialize<Body>(bytes, Json) ?? throw new JsonException();
+            // Each version has exactly its own fields.
+            if (version == Version)
+            {
+                var two = JsonSerializer.Deserialize<Body<SoundBody2>>(bytes, Json) ?? throw new JsonException();
+                b = new(two.Format, two.Version, two.Name, two.Creator, two.Description, two.Mic, two.Mode, two.Sound);
+            }
+            else b = JsonSerializer.Deserialize<Body<SoundBody>>(bytes, Json) ?? throw new JsonException();
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException or NotSupportedException or FormatException)
         {
             throw new ProfileFileException("This profile is damaged, or something was added to it that doesn't belong there.", ex);
         }
-        if (b.Version != Version) throw new ProfileFileException("This profile is damaged, or something was added to it that doesn't belong there.");
+        // A generic field isn't covered by the null check above.
+        if (b.Sound is null || b.Version is not (FirstVersion or Version) || b.Version == FirstVersion && ModeTarget.IsArtist(b.Mode)) throw new ProfileFileException("This profile is damaged, or something was added to it that doesn't belong there.");
 
         if (b.Name != Clean(b.Name, Profile.MaxName) || b.Name.Length == 0 || b.Creator != Clean(b.Creator, MaxCreator)
             || b.Mic != Clean(b.Mic, MaxMic) || b.Description != Clean(b.Description, MaxDescription, lines: true))
@@ -120,6 +140,7 @@ public static class ProfileFile
             LevelDb = s.LevelDb, HighPass = s.HighPass, Hum = s.Hum, Noise = s.Noise, Gate = s.Gate, Eq = s.Eq, Warmth = s.Warmth, Clarity = s.Clarity,
             DeEsser = s.DeEsser, Compressor = s.Compressor, VolumeDb = s.VolumeDb, Limiter = s.Limiter,
         };
+        if (s is SoundBody2 more) sound = sound with { Echo = more.Echo, Finish = more.Finish, Effects = more.Effects };
         // Clean is the one place that knows every safe range. Whatever it would change was out of range.
         if (sound.Clean() != sound || !Enum.IsDefined(b.Mode)) throw new ProfileFileException("This profile has settings outside the safe range.");
         return new SharedProfile(b.Name, b.Creator, b.Description, b.Mic, b.Mode, sound);

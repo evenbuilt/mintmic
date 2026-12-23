@@ -1,8 +1,10 @@
 //! The voice stages in the order they run:
-//! rumble and hum filters, noise removal, gate, EQ and level, then de-esser, compressor, volume and limiter.
+//! rumble and hum filters, noise removal, echo reduction and gate, EQ and level, then de-esser, studio finish,
+//! compressor, vocal effects, volume and limiter.
 //! Mono, 48 kHz, 480 samples at a time. Every change of settings fades in.
 
 use mintmic_voice::{Params, Voice, CHUNK_LEN};
+use crate::deep::{self, Deep};
 use nnnoiseless::DenoiseState;
 
 pub const RATE: u32 = 48_000;
@@ -38,7 +40,18 @@ impl Bands {
 
 /// Noise removal. Under the voice threshold the sound is closed after `hold` frames; 0 never closes it.
 #[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Noise { pub threshold: f32, pub hold: u32, pub mix: f32 }
+pub struct Noise {
+    pub threshold: f32,
+    pub hold: u32,
+    pub mix: f32,
+    /// Above 0, studio noise removal does the work instead and pulls noise down this far at most.
+    pub deep_db: f32,
+}
+
+impl Noise {
+    pub fn is_deep(&self) -> bool { self.deep_db > 0.0 }
+    fn late(&self) -> usize { if self.is_deep() { deep::LATE } else { FRAME } }
+}
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Settings {
@@ -80,7 +93,11 @@ impl Settings {
                         threshold: t.clamp(0.0, 1.0) as f32,
                         hold: h.clamp(0.0, 500.0) as u32,
                         mix: m.clamp(0.0, 1.0) as f32,
+                        deep_db: 0.0,
                     });
+                }
+                Some(("deep", v)) if Deep::HERE => {
+                    s.noise = Some(Noise { threshold: 0.0, hold: 0, mix: 1.0, deep_db: number(v)?.clamp(3.0, 100.0) as f32 });
                 }
                 Some(("gate", v)) => s.gate = params(v)?,
                 Some(("voice", v)) => s.voice = params(v)?,
@@ -278,6 +295,7 @@ pub struct Chain {
     want: Settings,
     cleanup: Filters,
     noise: Denoiser,
+    deep: Deep,
     /// Turning noise removal on or off moves the sound in time, so it happens in a short dip instead of a click.
     dip: Dip,
     gate: Voice,
@@ -290,10 +308,10 @@ pub struct Chain {
     awake: u32,
 }
 
-const CATCH_UP: u32 = 5;
+const CATCH_UP: u32 = 8;
 
 #[derive(Clone, Copy, PartialEq)]
-enum Dip { No, Down, Wait, Up }
+enum Dip { No, Down, Wait(u8), Up }
 
 /// The last stage always limits, at the very top when the user has the limiter off. That way its delay never changes,
 /// and what would otherwise clip in the virtual mic doesn't.
@@ -313,6 +331,7 @@ impl Chain {
             now: s, want: s,
             cleanup: Filters::new(s.cleanup, 0.0),
             noise: Denoiser::new(),
+            deep: Deep::new(),
             dip: Dip::No,
             gate: Voice::new(RATE as f32, Params { limit_on: false, ..s.gate }),
             tone: Filters::new(s.tone, s.gain_db),
@@ -340,7 +359,7 @@ impl Chain {
         if !self.now.on {
             return 0;
         }
-        self.voice.latency() + if self.now.noise.is_some() { FRAME } else { 0 }
+        self.voice.latency() + self.now.noise.map_or(0, |n| n.late())
     }
 
     /// Moves one step towards the wanted settings.
@@ -359,7 +378,7 @@ impl Chain {
             self.now.voice = w.voice;
             self.voice.set(last_stage(w.voice, self.ceiling));
         }
-        if self.now.noise.is_some() == w.noise.is_some() {
+        if self.now.noise.map(|n| n.is_deep()) == w.noise.map(|n| n.is_deep()) {
             self.now.noise = w.noise;
         } else if self.dip == Dip::No {
             self.dip = Dip::Down;
@@ -380,22 +399,22 @@ impl Chain {
         let dry = *x;
         self.cleanup.process(x);
         if let Some(n) = self.now.noise {
-            self.noise.process(x, &n);
+            if n.is_deep() { self.deep.process(x, n.deep_db) } else { self.noise.process(x, &n) }
         }
         match self.dip {
             Dip::No => {}
             Dip::Down => {
                 ramp(x, 1.0, 0.0);
-                self.dip = Dip::Wait;
+                self.dip = Dip::Wait(if self.want.noise.is_some_and(|n| n.is_deep()) { deep::SETTLE } else { 1 });
                 self.now.noise = self.want.noise;
                 // Whatever it heard before is long gone.
                 self.noise.dry = [0.0; FRAME];
                 self.noise.open = 1.0;
             }
             // The first cleaned frame is only half there.
-            Dip::Wait => {
+            Dip::Wait(left) => {
                 *x = [0.0; FRAME];
-                self.dip = Dip::Up;
+                self.dip = if left > 1 { Dip::Wait(left - 1) } else { Dip::Up };
             }
             Dip::Up => {
                 ramp(x, 0.0, 1.0);

@@ -24,7 +24,7 @@ public partial class TuneView : ScreenBase
     TuneResult? _result;
     List<FrameworkElement> _rows = new();
     CancellationTokenSource? _show;
-    bool _done;
+    bool _done, _advice;
 
     public TuneView(Flow flow) : base(flow)
     {
@@ -55,7 +55,42 @@ public partial class TuneView : ScreenBase
         _result = result;
 
         if (result.Issue != GainIssue.None) ShowIssue(result.Issue);
+        else if (Flow.Settings.Extras is { MicCoach: true } x && Coach.For(session.Before!, x.EchoReduction) is { } advice) ShowAdvice(advice);
         else await Play(result);
+    }
+
+    /// <summary>The mic coach has something to say. Unlike with a real problem, going on is fine.</summary>
+    void ShowAdvice(Advice advice)
+    {
+        _advice = _done = true;
+        MoveRing(Place.Compact, RingMode.Live, Icons.Mic, Tone.Bright);
+        Result.Visibility = Visibility.Collapsed;
+        Space(Place.Compact);
+        SetHeader(advice.Title, advice.Text);
+        Ui.SetIsLoading(Primary, false);
+        Primary.Content = "Try again";
+        Secondary.Content = "Keep going";
+        Secondary.Visibility = Visibility.Visible;
+        Footnote.Visibility = Visibility.Collapsed;
+    }
+
+    async void KeepGoing()
+    {
+        _advice = _done = false;
+        MoveRing(Place.Mini, RingMode.Live, Icons.Sliders, Tone.Bright);
+        Space(Place.Mini);
+        Result.Visibility = Visibility.Visible;
+        SetHeader($"Tuning for {ModeName}", "Making the best of this mic and room.");
+        Primary.Content = "Tuning";
+        Ui.SetIsLoading(Primary, true);
+        Secondary.Content = "Skip";
+        await Play(_result!);
+    }
+
+    void Space(Place place)
+    {
+        if (FindName("RingSpace") is FrameworkElement space)
+            Motion.To(space, HeightProperty, MainWindow.SpaceFor(place), Motion.Screen, Motion.Emphasized);
     }
 
     public override void OnLeaving()
@@ -132,8 +167,7 @@ public partial class TuneView : ScreenBase
             _ => ("We didn't hear you",
                 "Read the line out loud at your normal volume. Check the right mic is selected and not muted."),
         };
-        if (FindName("RingSpace") is FrameworkElement space)
-            Motion.To(space, HeightProperty, MainWindow.SpaceFor(Place.Compact), Motion.Screen, Motion.Emphasized);
+        Space(Place.Compact);
         SetHeader(title, body);
         Ui.SetIsLoading(Primary, false);
         Primary.Content = "Try again";
@@ -189,7 +223,7 @@ public partial class TuneView : ScreenBase
     void OnPrimary(object sender, RoutedEventArgs e)
     {
         if (!_done) return;
-        if (_result?.Issue is GainIssue.None) Flow.ShowAfterTake();
+        if (_result?.Issue is GainIssue.None && !_advice) Flow.ShowAfterTake();
         else Flow.RetryTuning();
     }
 
@@ -198,6 +232,11 @@ public partial class TuneView : ScreenBase
         if (!_done)
         {
             Finish();
+            return;
+        }
+        if (_advice)
+        {
+            KeepGoing();
             return;
         }
         Flow.Open("ms-settings:sound");
@@ -213,6 +252,11 @@ public partial class TuneView : ScreenBase
         {
             ShowIssue(result.Issue);
             Ring.Demo(RingMode.Error, 0);
+            return;
+        }
+        if (morph < 0)
+        {
+            ShowAdvice(Coach.For(new Measurements { SnrDb = 30, EchoMs = 700 }, removesEcho: true)!);
             return;
         }
         Curve.SetBands(result.Bands);

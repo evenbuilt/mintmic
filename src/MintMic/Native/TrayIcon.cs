@@ -12,7 +12,7 @@ public sealed class TrayIcon : IDisposable
     const int CallbackMessage = 0x8000 + 0x4C; // WM_APP + n
     const int NimAdd = 0, NimModify = 1, NimDelete = 2, NimSetVersion = 4;
     const int NifMessage = 0x1, NifIcon = 0x2, NifTip = 0x4, NifInfo = 0x10, NifShowTip = 0x80;
-    const int NiifWarning = 0x2, NiifRespectQuietTime = 0x80;
+    const int NiifInfo = 0x1, NiifWarning = 0x2, NiifRespectQuietTime = 0x80;
     const int NotifyIconVersion4 = 4;
     const int WmContextMenu = 0x007B, NinSelect = 0x0400, NinKeySelect = 0x0401;
 
@@ -58,11 +58,11 @@ public sealed class TrayIcon : IDisposable
     }
 
     /// <summary>A Windows notification. Windows keeps it back while a game is on screen or focus is on.</summary>
-    public void Tell(string title, string text)
+    public void Tell(string title, string text, bool warning = true)
     {
         if (!_added) return;
         var data = Data(NifInfo);
-        (data.szInfoTitle, data.szInfo, data.dwInfoFlags) = (title, text, NiifWarning | NiifRespectQuietTime);
+        (data.szInfoTitle, data.szInfo, data.dwInfoFlags) = (title, text, (warning ? NiifWarning : NiifInfo) | NiifRespectQuietTime);
         Shell_NotifyIcon(NimModify, ref data);
     }
 

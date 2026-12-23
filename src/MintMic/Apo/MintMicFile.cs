@@ -7,8 +7,8 @@ using MintMic.Core;
 namespace MintMic.Apo;
 
 /// <summary>One mic's processing chain as Equalizer APO will run it.</summary>
-/// <param name="Before">MintMic's own stages that come before the EQ (the gate).</param>
-/// <param name="After">MintMic's own stages that come last: de-esser, compressor, volume, limiter.</param>
+/// <param name="Before">MintMic's own stages that come before the EQ: echo reduction and the gate.</param>
+/// <param name="After">MintMic's own stages that come last: de-esser, finish, compressor, effects, volume, limiter.</param>
 public sealed record MicChain(
     string EndpointId,
     string Name,
@@ -18,11 +18,24 @@ public sealed record MicChain(
     VoicePlugin.Settings? Before = null,
     VoicePlugin.Settings? After = null)
 {
-    public static MicChain For(string endpointId, string name, Sound sound, Mode mode, bool noiseAvailable) => new(endpointId, name,
+    /// <summary>Runs in the studio engine, the one with the bigger noise removal. Equalizer APO doesn't have it.</summary>
+    public bool Studio { get; init; }
+    /// <summary>With studio noise removal: how far noise is pulled down at most, in dB. Null uses <see cref="Noise"/>.</summary>
+    public double? StudioNoiseDb { get; init; }
+
+    /// <param name="extras">What this PC runs on top. Null for the core only.</param>
+    public static MicChain For(string endpointId, string name, Sound sound, Mode mode, bool noiseAvailable, Extras? extras = null) => new(endpointId, name,
         sound.AllBands, sound.LevelDb,
         sound.Noise.On && noiseAvailable ? RnNoise.For(sound.Noise.Strength, ModeTarget.For(mode)) : null,
-        new VoicePlugin.Settings(Gate: sound.Gate),
-        new VoicePlugin.Settings(DeEsser: sound.DeEsser, Compressor: sound.Compressor, VolumeDb: sound.VolumeDb, Limiter: sound.Limiter));
+        new VoicePlugin.Settings(Gate: sound.Gate, Echo: extras is { EchoReduction: true } ? sound.Echo : null),
+        new VoicePlugin.Settings(DeEsser: sound.DeEsser, Compressor: sound.Compressor, VolumeDb: sound.VolumeDb, Limiter: sound.Limiter,
+            Finish: sound.Finish, Effects: sound.Effects) { TargetDb = ModeTarget.For(mode).TargetSpeechDb, Style = ModeTarget.For(mode).Style })
+    {
+        // Never in Gaming: there every bit of the processor and every millisecond belongs to the game.
+        Studio = extras is { StudioNoise: true } && mode != Mode.Gaming,
+        StudioNoiseDb = extras is { StudioNoise: true } && mode != Mode.Gaming && sound.Noise.On && noiseAvailable
+            ? sound.Noise.Strength switch { NoiseLevel.Low => 12, NoiseLevel.Medium => 24, _ => 100 } : null,
+    };
 
     public bool NeedsVoice => Before is { DoesNothing: false } || After is { DoesNothing: false };
 
